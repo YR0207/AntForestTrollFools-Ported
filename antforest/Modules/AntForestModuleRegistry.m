@@ -127,6 +127,11 @@
     AntForestModule *merchant = [AntForestModule moduleWithId:@"merchantservice" displayName:@"商家服务"];
     merchant.cooldown = 600;
     [self registerModule:merchant];
+
+    // 广告跳过
+    AntForestModule *adskip = [AntForestModule moduleWithId:@"adskip" displayName:@"广告跳过"];
+    adskip.cooldown = 9999;
+    [self registerModule:adskip];
 }
 
 - (void)registerModule:(AntForestModule *)module {
