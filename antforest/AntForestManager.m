@@ -1945,103 +1945,19 @@ static NSInteger myOceanCleanCount = 0;
 static NSMutableDictionary *friendOceanCleanCounts = nil;
 
 -(void)cleanMyOceanThoroughly {
-    if (!isWithinTaskActiveHours()) return;
-    if (!self.enableCleanOcean || (!self.jsBridge && !self.oceanBridge)) return;
-    myOceanCleanCount = 0;
-    [self cleanMyOcean];
+    // 海洋清理已移除
 }
 
-//清理自己的海域
 -(void)cleanMyOcean{
-    if (!isWithinTaskActiveHours()) return;
-    if (!self.myUserId.length) return;
-    self.lastCleanedOceanUserId = self.myUserId;
-    NSString *timeStamp = [NSString stringWithFormat:@"%ld",(long)[[NSDate  date] timeIntervalSince1970]*1000];
-    NSString *randNum=[AntForestManager getNumberRandom:15];
-    NSString *randNum2=[AntForestManager getNumberRandom:16];
-    NSString *callbackId = [NSString stringWithFormat:@"rpc_af_silent_ocean_%@.%@", timeStamp, randNum2];
-    NSString *arg1=[NSString stringWithFormat:@"[{\"handlerName\":\"rpc\",\"data\":{\"operationType\":\"alipay.antocean.ocean.h5.cleanOcean\",\"showError\":false,\"showLoading\":false,\"requestData\":[{\"cleanedUserId\":\"%@\",\"userId\":\"%@\",\"source\":\"ANT_FOREST\",\"uniqueId\":\"%@%@\"}],\"appName\":\"antocean\",\"facadeName\":\"InteractController\",\"methodName\":\"cleanOcean\",\"getResponse\":true},\"callbackId\":\"%@\"}]",self.myUserId,self.myUserId,timeStamp,randNum,callbackId];
-    id bridge = self.oceanBridge ?: self.jsBridge;
-    NSString *arg2 = (bridge == self.oceanBridge && self.oceanH5Url.length) ? self.oceanH5Url : ([self effectiveUrlForBridge:bridge] ?: @"https://2021003115672468.h5app.alipay.com/www/index.html");
-    if (bridge == self.jsBridge) {
-        arg2 = [self effectiveUrlForBridge:bridge] ?: @"https://render.alipay.com/p/yuyan/180020010001247580/home.html";
-    }
-    if(bridge) {
-        [bridge _doFlushMessageQueue:arg1 url:arg2];
-    }
+    // 海洋清理已移除
 }
 
-//清理朋友的海域
 -(void)cleanFriendsOcean:(NSString*)uid{
-    if (!isWithinTaskActiveHours()) return;
-    if (!uid.length) return;
-    self.lastCleanedOceanUserId = uid;
-    NSString *timeStamp = [NSString stringWithFormat:@"%ld",(long)[[NSDate  date] timeIntervalSince1970]*1000];
-    NSString *randNum=[AntForestManager getNumberRandom:15];
-    NSString *randNum2=[AntForestManager getNumberRandom:16];
-    NSString *callbackId = [NSString stringWithFormat:@"rpc_af_silent_ocean_%@.%@", timeStamp, randNum2];
-    NSString *arg1=[NSString stringWithFormat:@"[{\"handlerName\":\"rpc\",\"data\":{\"operationType\":\"alipay.antocean.ocean.h5.cleanFriendOcean\",\"showError\":false,\"showLoading\":false,\"requestData\":[{\"cleanedUserId\":\"%@\",\"userId\":\"%@\",\"source\":\"ANT_FOREST\",\"uniqueId\":\"%@%@\"}],\"appName\":\"antocean\",\"facadeName\":\"InteractController\",\"methodName\":\"cleanFriendsOcean\",\"getResponse\":true},\"callbackId\":\"%@\"}]",uid,uid,timeStamp,randNum,callbackId];
-    id bridge = self.oceanBridge ?: self.jsBridge;
-    NSString *arg2 = [NSString stringWithFormat:@"https://2021003115672468.h5app.alipay.com/www/index.html?fromAct=SAIL_AWAY&userId=%@&interactFlags=&source=ANT_FOREST&__webview_options__=ttb%%3Dauto%%26pd%%3DNO%%26bc%%3D1324950",uid];
-    if (bridge == self.oceanBridge && self.oceanH5Url.length) {
-        arg2 = self.oceanH5Url;
-    } else if (bridge == self.jsBridge) {
-        arg2 = [self effectiveUrlForBridge:bridge] ?: @"https://render.alipay.com/p/yuyan/180020010001247580/home.html";
-    }
-    if(bridge) {
-        [bridge _doFlushMessageQueue:arg1 url:arg2];
-    }
+    // 海洋清理已移除
 }
 
 -(void)queryOceanFriendList {
-    if (!isWithinTaskActiveHours()) {
-        static NSTimeInterval sLastSilentOceanLog = 0;
-        NSTimeInterval now = [[NSDate date] timeIntervalSince1970];
-        if (now - sLastSilentOceanLog > 1800.0) {
-            sLastSilentOceanLog = now;
-            [self recordStage:[NSString stringWithFormat:@"神奇海洋：当前处于静默期，海域垃圾拾取与清理等待 %@ 刷新后执行", getTaskActiveStartTimeString()]];
-        }
-        return;
-    }
-    if (!self.enableCleanOcean) return;
-    NSString *today = getCurrentDateString();
-    NSUserDefaults *defaults = NSUserDefaults.standardUserDefaults;
-    if (![[defaults stringForKey:@"oceanCleanedDate"] isEqualToString:today]) {
-        [defaults setObject:today forKey:@"oceanCleanedDate"];
-        [defaults setObject:@[] forKey:@"oceanCleanedFriendsToday"];
-        [defaults setBool:NO forKey:@"oceanLimitReachedToday"];
-    }
-    NSString *timeStamp = [NSString stringWithFormat:@"%ld",(long)[[NSDate date] timeIntervalSince1970]*1000];
-    NSString *randNum=[AntForestManager getNumberRandom:15];
-    NSString *callbackId = [NSString stringWithFormat:@"rpc_af_silent_ocean_%@.%@", timeStamp, randNum];
-    NSString *arg1=[NSString stringWithFormat:@"[{\"handlerName\":\"rpc\",\"data\":{\"operationType\":\"alipay.antocean.ocean.h5.queryFriendList\",\"showError\":false,\"showLoading\":false,\"requestData\":[{\"source\":\"ANT_FOREST\",\"uniqueId\":\"%@%@\"}],\"appName\":\"antocean\",\"facadeName\":\"InteractController\",\"methodName\":\"queryFriendList\",\"getResponse\":true},\"callbackId\":\"%@\"}]", timeStamp, randNum, callbackId];
-    id bridge = self.oceanBridge ?: self.jsBridge;
-    NSString *arg2 = (bridge == self.oceanBridge && self.oceanH5Url.length) ? self.oceanH5Url : @"https://2021003115672468.h5app.alipay.com/www/index.html";
-    if (bridge == self.jsBridge) {
-        arg2 = [self effectiveUrlForBridge:bridge] ?: @"https://render.alipay.com/p/yuyan/180020010001247580/home.html";
-    }
-    if(bridge) {
-        [self recordStage:@"请求神奇海洋好友列表"];
-        [bridge _doFlushMessageQueue:arg1 url:arg2];
-        dispatch_async(globalSerialQueueQuery, ^{
-            [self cleanMyOcean];
-        });
-    }
-    
-    // 双保险：若已有好友排行榜或好友名称缓存，直接将候选好友加入海洋清理队列，杜绝因 queryFriendList 延迟或跨域导致不拾取好友垃圾
-    NSMutableDictionary *fr = self.friendsRank;
-    NSMutableOrderedSet<NSString *> *allCandidates = [NSMutableOrderedSet orderedSet];
-    if (fr.allKeys.count > 0) {
-        [allCandidates addObjectsFromArray:fr.allKeys];
-    }
-    if (self.friendsName.allKeys.count > 0) {
-        [allCandidates addObjectsFromArray:self.friendsName.allKeys];
-    }
-    if (allCandidates.count > 0) {
-        [self scanOceanForFriends:allCandidates.array];
-    } else if (fr.allKeys.count > 0) {
-        [self scanOceanForFriends:fr.allKeys];
-    }
+    // 海洋好友列表已移除
 }
 
 // ----------------------------------------------------
@@ -6915,7 +6831,7 @@ static const NSUInteger kOceanMaxCleanPerRound = 5;
         return;
     }
     id bridge = self.oceanBridge ?: self.jsBridge;
-    if (!self.enableCleanOcean || !bridge) {
+    if (!NO || !bridge) {
         if (oceanRunning) [self oceanStopWithReason:@"任务已停止或桥接不可用"];
         return;
     }
@@ -6974,7 +6890,7 @@ static const NSUInteger kOceanMaxCleanPerRound = 5;
             oceanCurrentUserId = nil;
             double delaySec = 0.5 + (arc4random_uniform(500) / 1000.0);
             dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delaySec * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-                if (self.enableCleanOcean) [self oceanSendNext];
+                if (NO) [self oceanSendNext];
             });
         }
     });
@@ -6983,7 +6899,7 @@ static const NSUInteger kOceanMaxCleanPerRound = 5;
 static BOOL oceanPlanLoggedThisRound = NO;
 
 -(void)scanOceanForFriends:(NSArray<NSString *> *)friendIds {
-    if (!self.enableCleanOcean || !friendIds.count) return;
+    if (!NO || !friendIds.count) return;
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
         oceanQueue = [NSMutableArray array];
@@ -7244,7 +7160,7 @@ static BOOL oceanPlanLoggedThisRound = NO;
         void (^runRoutineTasksBlock)(void) = ^{
             if (!self.enableAutoCollect) return;
             NSString *today = getCurrentDateString();
-            if (self.enableCleanOcean && isWithinTaskActiveHours()) {
+            if (NO && isWithinTaskActiveHours()) {
                 static NSString *sLastDayOceanActiveHoursTriggered = nil;
                 if (![sLastDayOceanActiveHoursTriggered isEqualToString:today]) {
                     sLastDayOceanActiveHoursTriggered = today;
@@ -7667,7 +7583,7 @@ static BOOL oceanPlanLoggedThisRound = NO;
                         myOceanCleanCount++;
                         if (myOceanCleanCount < 8) {
                             dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(600 * NSEC_PER_MSEC)), dispatch_get_main_queue(), ^{
-                                if (self.enableCleanOcean && (self.jsBridge || self.oceanBridge)) {
+                                if (NO && (self.jsBridge || self.oceanBridge)) {
                                     [self cleanMyOcean];
                                 }
                             });
@@ -7678,7 +7594,7 @@ static BOOL oceanPlanLoggedThisRound = NO;
                         oceanRequestToken++;
                         double delaySec = 2.5 + (arc4random_uniform(1500) / 1000.0);
                         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delaySec * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-                            if (self.enableCleanOcean) [self oceanSendNext];
+                            if (NO) [self oceanSendNext];
                         });
                     }
                 } else if (!isSelfOcean && (oceanRunning || isOceanCleanOp || isOceanSilentResp)) {
@@ -7696,7 +7612,7 @@ static BOOL oceanPlanLoggedThisRound = NO;
                         oceanRequestToken++;
                         double delaySec = 1.0 + (arc4random_uniform(800) / 1000.0);
                         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delaySec * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-                            if (self.enableCleanOcean) [self oceanSendNext];
+                            if (NO) [self oceanSendNext];
                         });
                     }
                 }
@@ -7706,7 +7622,7 @@ static BOOL oceanPlanLoggedThisRound = NO;
                 oceanCurrentUserId = nil;
                 oceanRequestToken++;
                 dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.0 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-                    if (self.enableCleanOcean) [self oceanSendNext];
+                    if (NO) [self oceanSendNext];
                 });
             }
             NSArray *list = nil;
@@ -8545,7 +8461,7 @@ static BOOL oceanPlanLoggedThisRound = NO;
                 });
                 if (self.isScanRunning) {
                     self.lastSilentRankCallbackId = nil;
-                    if (self.enableCleanOcean && fr.allKeys.count > 0) {
+                    if (NO && fr.allKeys.count > 0) {
                         [self scanOceanForFriends:fr.allKeys];
                     }
                     // 仅在设置页手动刷新浇水列表时执行分页补全，日常自动扫描绝不自动翻页覆盖

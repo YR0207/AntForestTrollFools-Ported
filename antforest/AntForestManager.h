@@ -54,7 +54,6 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, strong) NSArray<NSString *> *waterFriendIds;
 @property (nonatomic, strong) NSArray<NSString *> *waterScheduledTimes;
 
-@property (assign, nonatomic) BOOL enableCleanOcean; // 神奇海洋自动清理海域与找拼图
 @property (assign, nonatomic) BOOL enableAutoOceanTasks; // 神奇海洋自动做任务与领拼图
 @property (nonatomic, weak) id oceanBridge; // 神奇海洋 H5 Bridge
 @property (nonatomic, copy) NSString *oceanH5Url; // 神奇海洋当前 URL
@@ -109,11 +108,6 @@ NS_ASSUME_NONNULL_BEGIN
 -(void)receiveAnimalEnergyWithPropId:(NSString *)propId propType:(NSString *)propType animalId:(NSString *)animalId energy:(NSInteger)energy name:(NSString *)name isCollected:(BOOL)isCollected;
 -(void)stopAutoCollectTimer;
 
--(void)cleanFriendsOcean:(NSString*)uid;
--(void)cleanMyOcean;
--(void)cleanMyOceanThoroughly;
--(void)scanOceanForFriends:(NSArray<NSString *> *)friendIds;
--(void)queryOceanFriendList;
 -(void)queryAIFishTaskList;
 -(void)queryAIFishTaskListWithForce:(BOOL)force;
 -(void)handleFarmResponse:(NSDictionary *)dict;
