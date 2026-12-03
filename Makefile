@@ -11,7 +11,9 @@ SOURCES := PortEntry.m antforest/AntForestManager.m antforest/StepSimulator.m an
   antforest/Modules/AntForestBookReadModule.m antforest/Modules/AntForestDodoModule.m \
   antforest/Modules/AntForestOmegakoiModule.m antforest/Modules/AntForestGreenFinanceModule.m \
   antforest/Modules/AntForestParcelModule.m antforest/Modules/AntForestCharityModule.m \
-  antforest/Modules/AntForestAncientTreeModule.m
+  antforest/Modules/AntForestAncientTreeModule.m antforest/Modules/AntForestGoldenBeanModule.m \
+  antforest/Modules/AntForestOceanModule.m antforest/Modules/AntForestProtectModule.m \
+  antforest/Modules/AntForestYouthModule.m antforest/Modules/AntForestInsuranceModule.m
 
 .PHONY: all clean test ios14
 
