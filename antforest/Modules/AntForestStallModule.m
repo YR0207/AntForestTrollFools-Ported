@@ -4,6 +4,7 @@
 
 #import "AntForestStallModule.h"
 #import "AntForestManager.h"
+#import "AntForestModuleRegistry.h"
 
 static NSString * const kStallURL = @"https://66666674.h5app.alipay.com/www/index.html";
 

@@ -4,6 +4,7 @@
 
 #import "AntForestSesameModule.h"
 #import "AntForestManager.h"
+#import "AntForestModuleRegistry.h"
 
 static NSString * const kSesameURL = @"https://render.alipay.com/p/yuyan/180020010001290531/index.html?caprMode=sync&source=ANT_OCEAN";
 

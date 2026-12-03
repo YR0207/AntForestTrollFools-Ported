@@ -4,6 +4,7 @@
 
 #import "AntForestOrchardModule.h"
 #import "AntForestManager.h"
+#import "AntForestModuleRegistry.h"
 
 static NSString * const kOrchardURL = @"https://render.alipay.com/p/yuyan/180020010001263018/game.html?caprMode=sync";
 
