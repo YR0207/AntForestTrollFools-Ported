@@ -6,7 +6,12 @@ TARGET := build/AntForestPort-$(VERSION).dylib
 IOS14_TARGET := build/AntForestPort-$(VERSION)-iOS14.dylib
 SOURCES := PortEntry.m antforest/AntForestManager.m antforest/StepSimulator.m antforest/DebugTool/Tool.m antforest/DebugTool/UIView+Toast.m \
   antforest/Modules/AntForestModule.m antforest/Modules/AntForestModuleRegistry.m \
-  antforest/Modules/AntForestStallModule.m antforest/Modules/AntForestOrchardModule.m antforest/Modules/AntForestSesameModule.m
+  antforest/Modules/AntForestStallModule.m antforest/Modules/AntForestOrchardModule.m antforest/Modules/AntForestSesameModule.m \
+  antforest/Modules/AntForestSportsModule.m antforest/Modules/AntForestGameModule.m \
+  antforest/Modules/AntForestBookReadModule.m antforest/Modules/AntForestDodoModule.m \
+  antforest/Modules/AntForestOmegakoiModule.m antforest/Modules/AntForestGreenFinanceModule.m \
+  antforest/Modules/AntForestParcelModule.m antforest/Modules/AntForestCharityModule.m \
+  antforest/Modules/AntForestAncientTreeModule.m
 
 .PHONY: all clean test ios14
 

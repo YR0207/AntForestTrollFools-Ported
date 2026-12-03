@@ -107,6 +107,16 @@
     AntForestModule *parcel = [AntForestModule moduleWithId:@"parceljourney" displayName:@"包裹游历"];
     parcel.cooldown = 600;
     [self registerModule:parcel];
+
+    // 公益游戏
+    AntForestModule *charity = [AntForestModule moduleWithId:@"charitygame" displayName:@"公益游戏"];
+    charity.cooldown = 600;
+    [self registerModule:charity];
+
+    // 古树保护
+    AntForestModule *ancient = [AntForestModule moduleWithId:@"ancienttree" displayName:@"古树保护"];
+    ancient.cooldown = 900;
+    [self registerModule:ancient];
 }
 
 - (void)registerModule:(AntForestModule *)module {
