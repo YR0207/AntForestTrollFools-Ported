@@ -117,6 +117,16 @@
     AntForestModule *ancient = [AntForestModule moduleWithId:@"ancienttree" displayName:@"古树保护"];
     ancient.cooldown = 900;
     [self registerModule:ancient];
+
+    // 消耗金豆
+    AntForestModule *consumegold = [AntForestModule moduleWithId:@"consumegold" displayName:@"消耗金豆"];
+    consumegold.cooldown = 600;
+    [self registerModule:consumegold];
+
+    // 商家服务
+    AntForestModule *merchant = [AntForestModule moduleWithId:@"merchantservice" displayName:@"商家服务"];
+    merchant.cooldown = 600;
+    [self registerModule:merchant];
 }
 
 - (void)registerModule:(AntForestModule *)module {
