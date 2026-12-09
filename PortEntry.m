@@ -783,6 +783,144 @@ static void installEnergyRainCollector(id controller) {
 #endif
 }
 
+// ===== Sesame-GR 移植功能面板 =====
+
+@interface SesameGRForestPanel : UIViewController
+@end
+@implementation SesameGRForestPanel
+- (void)viewDidLoad {
+    [super viewDidLoad];
+    self.title = @"蚂蚁森林";
+    self.view.backgroundColor = UIColor.systemBackgroundColor;
+    [self buildSwitchPanel:@[
+        @[@"批量一键收取", @"同一好友多个能量球一次 RPC 收取", @"bolt.fill", @"enableSGBatchCollect", @"批量一键收取"],
+        @[@"翻倍卡智能规划", @"查询道具列表规划最优使用路线", @"chart.line.uptrend.xyaxis", @"enableSGMultiplierCard", @"翻倍卡智能规划"],
+        @[@"翻倍卡额外能量", @"收取翻倍卡剩余额外能量", @"plus.magnifycircle", @"enableSGRobExpand", @"翻倍卡额外能量"],
+        @[@"PK榜能量收取", @"查询PK好友能量并批量收取", @"trophy.fill", @"enableSGPkEnergy", @"PK榜能量收取"],
+        @[@"医疗健康能量", @"循环生产并收取医疗健康能量", @"heart.text.square.fill", @"enableSGMedicalHealth", @"医疗健康能量"],
+        @[@"绿色租赁", @"查询机会并生成绿色租赁能量", @"leaf.fill", @"enableSGGreenRent", @"绿色租赁"],
+        @[@"森林集市", @"查询活动并发送能量", @"storefront.fill", @"enableSGGreenLife", @"森林集市"],
+        @[@"无纸阅读", @"查询并完成无纸阅读任务", @"doc.text.fill", @"enableSGReadForest", @"无纸阅读"],
+        @[@"绿色行动", @"查询并执行绿色行动选项", @"leaf.circle.fill", @"enableSGEcoLife", @"绿色行动"],
+        @[@"青春特权", @"查询并领取青春特权", @"graduationcap.fill", @"enableSGYouthPrivilege", @"青春特权"],
+        @[@"重试机制", @"RPC 失败自动重试（最多3次）", @"arrow.clockwise", @"enableSGRetry", @"重试机制"],
+        @[@"RPC限流", @"控制各接口最小调用间隔", @"gauge", @"enableSGRateLimit", @"RPC限流"],
+        @[@"能量榜批量扫描", @"批量填充好友可偷标记", @"magnifyingglass.circle.fill", @"enableSGBatchScan", @"能量榜批量扫描"],
+        @[@"服务器时间差补偿", @"滑动平均计算服务器时差", @"clock.arrow.circlepath", @"enableSGTimeOffset", @"服务器时间差补偿"],
+    ]];
+}
+@end
+
+@interface SesameGRManorPanel : UIViewController
+@end
+@implementation SesameGRManorPanel
+- (void)viewDidLoad {
+    [super viewDidLoad];
+    self.title = @"蚂蚁庄园";
+    self.view.backgroundColor = UIColor.systemBackgroundColor;
+    [self buildSwitchPanel:@[
+        @[@"小鸡睡觉", @"22:00-06:00自动让小鸡睡觉", @"moon.fill", @"enableSGManorSleep", @"小鸡睡觉"],
+        @[@"小鸡起床", @"自动唤醒小鸡", @"sun.max.fill", @"enableSGManorWakeUp", @"小鸡起床"],
+        @[@"召回小鸡", @"从果园召回小鸡收获肥料", @"arrow.triangle.2.circlepath", @"enableSGManorRecall", @"召回小鸡"],
+        @[@"厨房做面包", @"按保留饲料做面包", @"chef.hat.fill", @"enableSGManorSnack", @"厨房做面包"],
+        @[@"小鸡大厨任务", @"查询大厨任务并烹饪", @"fork.knife", @"enableSGManorChef", @"小鸡大厨任务"],
+        @[@"小鸡日记", @"查询小鸡日记", @"book.fill", @"enableSGManorDiary", @"小鸡日记"],
+        @[@"庄园小视频", @"查询投递并触发小视频", @"play.circle.fill", @"enableSGManorVideo", @"庄园小视频"],
+    ]];
+}
+@end
+
+@interface SesameGRFarmPanel : UIViewController
+@end
+@implementation SesameGRFarmPanel
+- (void)viewDidLoad {
+    [super viewDidLoad];
+    self.title = @"芭芭农场";
+    self.view.backgroundColor = UIColor.systemBackgroundColor;
+    [self buildSwitchPanel:@[
+        @[@"多场景施肥", @"切换主场景/余额宝场景", @"arrow.triangle.2.circlepath", @"enableSGFarmMultiScene", @"多场景施肥"],
+        @[@"一键施肥5次", @"批量施肥5次+设备指纹", @"tractor", @"enableSGFarmBatchManure", @"一键施肥5次"],
+        @[@"助农活动", @"证书领取+刮卡连刮5次", @"hand.raised.fill", @"enableSGAgriDraw", @"助农活动"],
+        @[@"七日礼包", @"领取七日签到礼包", @"gift.fill", @"enableSGFarmLottery", @"七日礼包"],
+        @[@"每日肥料包", @"领取每日肥料包", @"leaf.fill", @"enableSGFarmExtraInfo", @"每日肥料包"],
+        @[@"农场抽抽乐", @"查询任务并抽奖", @"slot.machine.fill", @"enableSGFarmDrawGame", @"农场抽抽乐"],
+        @[@"砸金蛋", @"循环砸金蛋领奖", @"egg.fill", @"enableSGGoldenEgg", @"砸金蛋"],
+        @[@"乐园限定活动", @"查询乐园限定活动并领奖", @"star.fill", @"enableSGOptionalPlay", @"乐园限定活动"],
+    ]];
+}
+@end
+
+// 通用开关面板构建（三个子页面共用）
+@interface UIViewController (SesameGRSwitchPanel)
+- (void)buildSwitchPanel:(NSArray *)items;
+@end
+@implementation UIViewController (SesameGRSwitchPanel)
+- (void)buildSwitchPanel:(NSArray *)items {
+    UIScrollView *scrollView = [[UIScrollView alloc] init]; scrollView.translatesAutoresizingMaskIntoConstraints = NO; [self.view addSubview:scrollView];
+    UIView *contentView = [[UIView alloc] init]; contentView.translatesAutoresizingMaskIntoConstraints = NO; [scrollView addSubview:contentView];
+    NSMutableArray<UIButton *> *buttons = [NSMutableArray array];
+    for (int i = 0; i < items.count; i++) {
+        NSArray *item = items[i];
+        UIButton *btn = [self sgSwitchButtonWithTitle:item[0] detail:item[1] icon:item[2]];
+        UISwitch *sw = [[UISwitch alloc] init];
+        sw.on = [[NSUserDefaults standardUserDefaults] boolForKey:item[3]];
+        sw.translatesAutoresizingMaskIntoConstraints = NO;
+        NSString *key = item[3];
+        NSString *stageName = item[4];
+        [sw addTarget:self action:@selector(sgToggle:) forControlEvents:UIControlEventValueChanged];
+        objc_setAssociatedObject(sw, "sgKey", key, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+        objc_setAssociatedObject(sw, "sgStage", stageName, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+        [btn addSubview:sw];
+        [buttons addObject:btn];
+        [contentView addSubview:btn];
+    }
+    [NSLayoutConstraint activateConstraints:@[
+        [scrollView.topAnchor constraintEqualToAnchor:self.view.topAnchor], [scrollView.leadingAnchor constraintEqualToAnchor:self.view.leadingAnchor], [scrollView.trailingAnchor constraintEqualToAnchor:self.view.trailingAnchor], [scrollView.bottomAnchor constraintEqualToAnchor:self.view.bottomAnchor],
+        [contentView.topAnchor constraintEqualToAnchor:scrollView.contentLayoutGuide.topAnchor], [contentView.leadingAnchor constraintEqualToAnchor:scrollView.contentLayoutGuide.leadingAnchor], [contentView.trailingAnchor constraintEqualToAnchor:scrollView.contentLayoutGuide.trailingAnchor], [contentView.bottomAnchor constraintEqualToAnchor:scrollView.contentLayoutGuide.bottomAnchor], [contentView.widthAnchor constraintEqualToAnchor:scrollView.frameLayoutGuide.widthAnchor],
+    ]];
+    for (int i = 0; i < buttons.count; i++) {
+        UIButton *btn = buttons[i];
+        [NSLayoutConstraint activateConstraints:@[
+            [btn.leadingAnchor constraintEqualToAnchor:contentView.leadingAnchor constant:16], [btn.trailingAnchor constraintEqualToAnchor:contentView.trailingAnchor constant:-16], [btn.heightAnchor constraintEqualToConstant:70],
+        ]];
+        if (i == 0) {
+            [btn.topAnchor constraintEqualToAnchor:contentView.topAnchor constant:16];
+        } else {
+            [btn.topAnchor constraintEqualToAnchor:buttons[i-1].bottomAnchor constant:12];
+        }
+        if (i == buttons.count - 1) {
+            [btn.bottomAnchor constraintEqualToAnchor:contentView.bottomAnchor constant:-24];
+        }
+        [NSLayoutConstraint activateConstraints:@[
+            [btn.leadingAnchor constraintEqualToAnchor:contentView.leadingAnchor constant:16],
+            [btn.trailingAnchor constraintEqualToAnchor:contentView.trailingAnchor constant:-16],
+            [btn.heightAnchor constraintEqualToConstant:70],
+        ]];
+    }
+}
+- (UIButton *)sgSwitchButtonWithTitle:(NSString *)title detail:(NSString *)detail icon:(NSString *)icon {
+    UIButton *button = [UIButton buttonWithType:UIButtonTypeSystem]; button.backgroundColor = UIColor.systemBackgroundColor; button.layer.cornerRadius = 16; button.contentHorizontalAlignment = UIControlContentHorizontalAlignmentLeft; button.translatesAutoresizingMaskIntoConstraints = NO;
+    UIImageView *image = [[UIImageView alloc] initWithImage:[UIImage systemImageNamed:icon]]; image.tintColor = [UIColor colorWithRed:0.07 green:0.31 blue:0.18 alpha:1.0]; image.translatesAutoresizingMaskIntoConstraints = NO;
+    UILabel *titleLabel = [[UILabel alloc] init]; titleLabel.text = title; titleLabel.font = [UIFont systemFontOfSize:16 weight:UIFontWeightSemibold]; titleLabel.textColor = UIColor.labelColor; titleLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    UILabel *detailLabel = [[UILabel alloc] init]; detailLabel.text = detail; detailLabel.font = [UIFont systemFontOfSize:11]; detailLabel.textColor = UIColor.secondaryLabelColor; detailLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    [button addSubview:image]; [button addSubview:titleLabel]; [button addSubview:detailLabel];
+    [NSLayoutConstraint activateConstraints:@[
+        [image.leadingAnchor constraintEqualToAnchor:button.leadingAnchor constant:14], [image.centerYAnchor constraintEqualToAnchor:button.centerYAnchor], [image.widthAnchor constraintEqualToConstant:22], [image.heightAnchor constraintEqualToConstant:22],
+        [titleLabel.leadingAnchor constraintEqualToAnchor:image.trailingAnchor constant:12], [titleLabel.topAnchor constraintEqualToAnchor:button.topAnchor constant:10],
+        [detailLabel.leadingAnchor constraintEqualToAnchor:titleLabel.leadingAnchor], [detailLabel.topAnchor constraintEqualToAnchor:titleLabel.bottomAnchor constant:2], [detailLabel.trailingAnchor constraintEqualToAnchor:button.trailingAnchor constant:-60],
+    ]];
+    return button;
+}
+- (void)sgToggle:(UISwitch *)sender {
+    NSString *key = objc_getAssociatedObject(sender, "sgKey");
+    NSString *stageName = objc_getAssociatedObject(sender, "sgStage");
+    if (key.length) {
+        [AntForestManager.sharedInstance setValue:@(sender.on) forKey:key];
+        [[NSUserDefaults standardUserDefaults] setBool:sender.on forKey:key];
+        [AntForestManager.sharedInstance recordStage:[NSString stringWithFormat:@"%@已%@", stageName ?: @"功能", sender.on ? @"开启" : @"关闭"]];
+    }
+}
+
 @interface UITouch (PrivateSynthesis)
 - (void)setWindow:(UIWindow *)window;
 - (void)setView:(UIView *)view;
@@ -1728,6 +1866,56 @@ static void installEarnEnergyCollector(id controller) {
 
 @end
 
+// ===== Sesame-GR 移植功能面板 =====
+
+@interface SesameGRListPanel : UIViewController
+@end
+@implementation SesameGRListPanel
+- (void)viewDidLoad {
+    [super viewDidLoad];
+    self.title = @"Sesame-GR 移植功能";
+    self.view.backgroundColor = UIColor.systemBackgroundColor;
+    UIScrollView *scrollView = [[UIScrollView alloc] init]; scrollView.translatesAutoresizingMaskIntoConstraints = NO; [self.view addSubview:scrollView];
+    UIView *contentView = [[UIView alloc] init]; contentView.translatesAutoresizingMaskIntoConstraints = NO; [scrollView addSubview:contentView];
+    NSArray *groups = @[@[@"蚂蚁森林", @"14 个移植功能", @"leaf.fill", @"forest"],
+                       @[@"蚂蚁庄园", @"7 个移植功能", @"oval.portrait.fill", @"manor"],
+                       @[@"芭芭农场", @"8 个移植功能", @"leaf.circle.fill", @"farm"]];
+    NSMutableArray<UIButton *> *buttons = [NSMutableArray array];
+    for (int i = 0; i < groups.count; i++) {
+        NSArray *g = groups[i];
+        UIButton *btn = [self settingsButtonWithTitle:g[0] detail:g[1] icon:g[2] action:@selector(openGroup:)];
+        btn.tag = i;
+        [buttons addObject:btn];
+        [contentView addSubview:btn];
+    }
+    [NSLayoutConstraint activateConstraints:@[
+        [scrollView.topAnchor constraintEqualToAnchor:self.view.topAnchor], [scrollView.leadingAnchor constraintEqualToAnchor:self.view.leadingAnchor], [scrollView.trailingAnchor constraintEqualToAnchor:self.view.trailingAnchor], [scrollView.bottomAnchor constraintEqualToAnchor:self.view.bottomAnchor],
+        [contentView.topAnchor constraintEqualToAnchor:scrollView.contentLayoutGuide.topAnchor], [contentView.leadingAnchor constraintEqualToAnchor:scrollView.contentLayoutGuide.leadingAnchor], [contentView.trailingAnchor constraintEqualToAnchor:scrollView.contentLayoutGuide.trailingAnchor], [contentView.bottomAnchor constraintEqualToAnchor:scrollView.contentLayoutGuide.bottomAnchor], [contentView.widthAnchor constraintEqualToAnchor:scrollView.frameLayoutGuide.widthAnchor],
+        [buttons[0].topAnchor constraintEqualToAnchor:contentView.topAnchor constant:16], [buttons[0].leadingAnchor constraintEqualToAnchor:contentView.leadingAnchor constant:16], [buttons[0].trailingAnchor constraintEqualToAnchor:contentView.trailingAnchor constant:-16], [buttons[0].heightAnchor constraintEqualToConstant:70],
+        [buttons[1].topAnchor constraintEqualToAnchor:buttons[0].bottomAnchor constant:12], [buttons[1].leadingAnchor constraintEqualToAnchor:buttons[0].leadingAnchor], [buttons[1].trailingAnchor constraintEqualToAnchor:buttons[0].trailingAnchor], [buttons[1].heightAnchor constraintEqualToConstant:70],
+        [buttons[2].topAnchor constraintEqualToAnchor:buttons[1].bottomAnchor constant:12], [buttons[2].leadingAnchor constraintEqualToAnchor:buttons[0].leadingAnchor], [buttons[2].trailingAnchor constraintEqualToAnchor:buttons[0].trailingAnchor], [buttons[2].heightAnchor constraintEqualToConstant:70],
+        [buttons[2].bottomAnchor constraintEqualToAnchor:contentView.bottomAnchor constant:-24],
+    ]];
+}
+- (void)openGroup:(UIButton *)sender {
+    if (sender.tag == 0) { [self.navigationController pushViewController:[[SesameGRForestPanel alloc] init] animated:YES]; }
+    else if (sender.tag == 1) { [self.navigationController pushViewController:[[SesameGRManorPanel alloc] init] animated:YES]; }
+    else { [self.navigationController pushViewController:[[SesameGRFarmPanel alloc] init] animated:YES]; }
+}
+- (UIButton *)settingsButtonWithTitle:(NSString *)title detail:(NSString *)detail icon:(NSString *)icon action:(SEL)action {
+    UIButton *button = [UIButton buttonWithType:UIButtonTypeSystem]; button.backgroundColor = UIColor.systemBackgroundColor; button.layer.cornerRadius = 16; button.contentHorizontalAlignment = UIControlContentHorizontalAlignmentLeft; button.translatesAutoresizingMaskIntoConstraints = NO; if (action) [button addTarget:self action:action forControlEvents:UIControlEventTouchUpInside];
+    UIImageView *image = [[UIImageView alloc] initWithImage:[UIImage systemImageNamed:icon]]; image.tintColor = [UIColor colorWithRed:0.07 green:0.31 blue:0.18 alpha:1.0]; image.translatesAutoresizingMaskIntoConstraints = NO;
+    UILabel *titleLabel = [[UILabel alloc] init]; titleLabel.text = title; titleLabel.font = [UIFont systemFontOfSize:16 weight:UIFontWeightSemibold]; titleLabel.textColor = UIColor.labelColor; titleLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    UILabel *detailLabel = [[UILabel alloc] init]; detailLabel.text = detail; detailLabel.font = [UIFont systemFontOfSize:11]; detailLabel.textColor = UIColor.secondaryLabelColor; detailLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    [button addSubview:image]; [button addSubview:titleLabel]; [button addSubview:detailLabel];
+    [NSLayoutConstraint activateConstraints:@[
+        [image.leadingAnchor constraintEqualToAnchor:button.leadingAnchor constant:14], [image.centerYAnchor constraintEqualToAnchor:button.centerYAnchor], [image.widthAnchor constraintEqualToConstant:22], [image.heightAnchor constraintEqualToConstant:22],
+        [titleLabel.leadingAnchor constraintEqualToAnchor:image.trailingAnchor constant:12], [titleLabel.topAnchor constraintEqualToAnchor:button.topAnchor constant:10],
+        [detailLabel.leadingAnchor constraintEqualToAnchor:titleLabel.leadingAnchor], [detailLabel.topAnchor constraintEqualToAnchor:titleLabel.bottomAnchor constant:2], [detailLabel.trailingAnchor constraintEqualToAnchor:button.trailingAnchor constant:-14],
+    ]];
+    return button;
+}
+@end
 @implementation AntForestSettingsPanel
 
 - (void)viewDidLoad {
@@ -2414,139 +2602,8 @@ static void installEarnEnergyCollector(id controller) {
 
 @end
 
-// ===== Sesame-GR 移植功能面板 =====
-
-@interface SesameGRForestPanel : UIViewController
-@end
-@implementation SesameGRForestPanel
-- (void)viewDidLoad {
-    [super viewDidLoad];
-    self.title = @"蚂蚁森林";
-    self.view.backgroundColor = UIColor.systemBackgroundColor;
-    [self buildSwitchPanel:@[
-        @[@"批量一键收取", @"同一好友多个能量球一次 RPC 收取", @"bolt.fill", @"enableSGBatchCollect", @"批量一键收取"],
-        @[@"翻倍卡智能规划", @"查询道具列表规划最优使用路线", @"chart.line.uptrend.xyaxis", @"enableSGMultiplierCard", @"翻倍卡智能规划"],
-        @[@"翻倍卡额外能量", @"收取翻倍卡剩余额外能量", @"plus.magnifycircle", @"enableSGRobExpand", @"翻倍卡额外能量"],
-        @[@"PK榜能量收取", @"查询PK好友能量并批量收取", @"trophy.fill", @"enableSGPkEnergy", @"PK榜能量收取"],
-        @[@"医疗健康能量", @"循环生产并收取医疗健康能量", @"heart.text.square.fill", @"enableSGMedicalHealth", @"医疗健康能量"],
-        @[@"绿色租赁", @"查询机会并生成绿色租赁能量", @"leaf.fill", @"enableSGGreenRent", @"绿色租赁"],
-        @[@"森林集市", @"查询活动并发送能量", @"storefront.fill", @"enableSGGreenLife", @"森林集市"],
-        @[@"无纸阅读", @"查询并完成无纸阅读任务", @"doc.text.fill", @"enableSGReadForest", @"无纸阅读"],
-        @[@"绿色行动", @"查询并执行绿色行动选项", @"leaf.circle.fill", @"enableSGEcoLife", @"绿色行动"],
-        @[@"青春特权", @"查询并领取青春特权", @"graduationcap.fill", @"enableSGYouthPrivilege", @"青春特权"],
-        @[@"重试机制", @"RPC 失败自动重试（最多3次）", @"arrow.clockwise", @"enableSGRetry", @"重试机制"],
-        @[@"RPC限流", @"控制各接口最小调用间隔", @"gauge", @"enableSGRateLimit", @"RPC限流"],
-        @[@"能量榜批量扫描", @"批量填充好友可偷标记", @"magnifyingglass.circle.fill", @"enableSGBatchScan", @"能量榜批量扫描"],
-        @[@"服务器时间差补偿", @"滑动平均计算服务器时差", @"clock.arrow.circlepath", @"enableSGTimeOffset", @"服务器时间差补偿"],
-    ]];
-}
 @end
 
-@interface SesameGRManorPanel : UIViewController
-@end
-@implementation SesameGRManorPanel
-- (void)viewDidLoad {
-    [super viewDidLoad];
-    self.title = @"蚂蚁庄园";
-    self.view.backgroundColor = UIColor.systemBackgroundColor;
-    [self buildSwitchPanel:@[
-        @[@"小鸡睡觉", @"22:00-06:00自动让小鸡睡觉", @"moon.fill", @"enableSGManorSleep", @"小鸡睡觉"],
-        @[@"小鸡起床", @"自动唤醒小鸡", @"sun.max.fill", @"enableSGManorWakeUp", @"小鸡起床"],
-        @[@"召回小鸡", @"从果园召回小鸡收获肥料", @"arrow.triangle.2.circlepath", @"enableSGManorRecall", @"召回小鸡"],
-        @[@"厨房做面包", @"按保留饲料做面包", @"chef.hat.fill", @"enableSGManorSnack", @"厨房做面包"],
-        @[@"小鸡大厨任务", @"查询大厨任务并烹饪", @"fork.knife", @"enableSGManorChef", @"小鸡大厨任务"],
-        @[@"小鸡日记", @"查询小鸡日记", @"book.fill", @"enableSGManorDiary", @"小鸡日记"],
-        @[@"庄园小视频", @"查询投递并触发小视频", @"play.circle.fill", @"enableSGManorVideo", @"庄园小视频"],
-    ]];
-}
-@end
-
-@interface SesameGRFarmPanel : UIViewController
-@end
-@implementation SesameGRFarmPanel
-- (void)viewDidLoad {
-    [super viewDidLoad];
-    self.title = @"芭芭农场";
-    self.view.backgroundColor = UIColor.systemBackgroundColor;
-    [self buildSwitchPanel:@[
-        @[@"多场景施肥", @"切换主场景/余额宝场景", @"arrow.triangle.2.circlepath", @"enableSGFarmMultiScene", @"多场景施肥"],
-        @[@"一键施肥5次", @"批量施肥5次+设备指纹", @"tractor", @"enableSGFarmBatchManure", @"一键施肥5次"],
-        @[@"助农活动", @"证书领取+刮卡连刮5次", @"hand.raised.fill", @"enableSGAgriDraw", @"助农活动"],
-        @[@"七日礼包", @"领取七日签到礼包", @"gift.fill", @"enableSGFarmLottery", @"七日礼包"],
-        @[@"每日肥料包", @"领取每日肥料包", @"leaf.fill", @"enableSGFarmExtraInfo", @"每日肥料包"],
-        @[@"农场抽抽乐", @"查询任务并抽奖", @"slot.machine.fill", @"enableSGFarmDrawGame", @"农场抽抽乐"],
-        @[@"砸金蛋", @"循环砸金蛋领奖", @"egg.fill", @"enableSGGoldenEgg", @"砸金蛋"],
-        @[@"乐园限定活动", @"查询乐园限定活动并领奖", @"star.fill", @"enableSGOptionalPlay", @"乐园限定活动"],
-    ]];
-}
-@end
-
-// 通用开关面板构建（三个子页面共用）
-@interface UIViewController (SesameGRSwitchPanel)
-- (void)buildSwitchPanel:(NSArray *)items;
-@end
-@implementation UIViewController (SesameGRSwitchPanel)
-- (void)buildSwitchPanel:(NSArray *)items {
-    UIScrollView *scrollView = [[UIScrollView alloc] init]; scrollView.translatesAutoresizingMaskIntoConstraints = NO; [self.view addSubview:scrollView];
-    UIView *contentView = [[UIView alloc] init]; contentView.translatesAutoresizingMaskIntoConstraints = NO; [scrollView addSubview:contentView];
-    NSMutableArray<UIButton *> *buttons = [NSMutableArray array];
-    for (int i = 0; i < items.count; i++) {
-        NSArray *item = items[i];
-        UIButton *btn = [self sgSwitchButtonWithTitle:item[0] detail:item[1] icon:item[2]];
-        UISwitch *sw = [[UISwitch alloc] init];
-        sw.on = [[NSUserDefaults standardUserDefaults] boolForKey:item[3]];
-        sw.translatesAutoresizingMaskIntoConstraints = NO;
-        NSString *key = item[3];
-        NSString *stageName = item[4];
-        [sw addTarget:self action:@selector(sgToggle:) forControlEvents:UIControlEventValueChanged];
-        objc_setAssociatedObject(sw, "sgKey", key, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
-        objc_setAssociatedObject(sw, "sgStage", stageName, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
-        [btn addSubview:sw];
-        [buttons addObject:btn];
-        [contentView addSubview:btn];
-    }
-    [NSLayoutConstraint activateConstraints:@[
-        [scrollView.topAnchor constraintEqualToAnchor:self.view.topAnchor], [scrollView.leadingAnchor constraintEqualToAnchor:self.view.leadingAnchor], [scrollView.trailingAnchor constraintEqualToAnchor:self.view.trailingAnchor], [scrollView.bottomAnchor constraintEqualToAnchor:self.view.bottomAnchor],
-        [contentView.topAnchor constraintEqualToAnchor:scrollView.contentLayoutGuide.topAnchor], [contentView.leadingAnchor constraintEqualToAnchor:scrollView.contentLayoutGuide.leadingAnchor], [contentView.trailingAnchor constraintEqualToAnchor:scrollView.contentLayoutGuide.trailingAnchor], [contentView.bottomAnchor constraintEqualToAnchor:scrollView.contentLayoutGuide.bottomAnchor], [contentView.widthAnchor constraintEqualToAnchor:scrollView.frameLayoutGuide.widthAnchor],
-    ]];
-    for (int i = 0; i < buttons.count; i++) {
-        UIButton *btn = buttons[i];
-        [NSLayoutConstraint activateConstraints:@[
-            [btn.leadingAnchor constraintEqualToAnchor:contentView.leadingAnchor constant:16], [btn.trailingAnchor constraintEqualToAnchor:contentView.trailingAnchor constant:-16], [btn.heightAnchor constraintEqualToConstant:70],
-        ]];
-        if (i == 0) {
-            [btn.topAnchor constraintEqualToAnchor:contentView.topAnchor constant:16];
-        } else {
-            [btn.topAnchor constraintEqualToAnchor:buttons[i-1].bottomAnchor constant:12];
-        }
-        if (i == buttons.count - 1) {
-            [btn.bottomAnchor constraintEqualToAnchor:contentView.bottomAnchor constant:-24];
-        }
-    }
-}
-- (UIButton *)sgSwitchButtonWithTitle:(NSString *)title detail:(NSString *)detail icon:(NSString *)icon {
-    UIButton *button = [UIButton buttonWithType:UIButtonTypeSystem]; button.backgroundColor = UIColor.systemBackgroundColor; button.layer.cornerRadius = 16; button.contentHorizontalAlignment = UIControlContentHorizontalAlignmentLeft; button.translatesAutoresizingMaskIntoConstraints = NO;
-    UIImageView *image = [[UIImageView alloc] initWithImage:[UIImage systemImageNamed:icon]]; image.tintColor = [UIColor colorWithRed:0.07 green:0.31 blue:0.18 alpha:1.0]; image.translatesAutoresizingMaskIntoConstraints = NO;
-    UILabel *titleLabel = [[UILabel alloc] init]; titleLabel.text = title; titleLabel.font = [UIFont systemFontOfSize:16 weight:UIFontWeightSemibold]; titleLabel.textColor = UIColor.labelColor; titleLabel.translatesAutoresizingMaskIntoConstraints = NO;
-    UILabel *detailLabel = [[UILabel alloc] init]; detailLabel.text = detail; detailLabel.font = [UIFont systemFontOfSize:11]; detailLabel.textColor = UIColor.secondaryLabelColor; detailLabel.translatesAutoresizingMaskIntoConstraints = NO;
-    [button addSubview:image]; [button addSubview:titleLabel]; [button addSubview:detailLabel];
-    [NSLayoutConstraint activateConstraints:@[
-        [image.leadingAnchor constraintEqualToAnchor:button.leadingAnchor constant:14], [image.centerYAnchor constraintEqualToAnchor:button.centerYAnchor], [image.widthAnchor constraintEqualToConstant:22], [image.heightAnchor constraintEqualToConstant:22],
-        [titleLabel.leadingAnchor constraintEqualToAnchor:image.trailingAnchor constant:12], [titleLabel.topAnchor constraintEqualToAnchor:button.topAnchor constant:10],
-        [detailLabel.leadingAnchor constraintEqualToAnchor:titleLabel.leadingAnchor], [detailLabel.topAnchor constraintEqualToAnchor:titleLabel.bottomAnchor constant:2], [detailLabel.trailingAnchor constraintEqualToAnchor:button.trailingAnchor constant:-60],
-    ]];
-    return button;
-}
-- (void)sgToggle:(UISwitch *)sender {
-    NSString *key = objc_getAssociatedObject(sender, "sgKey");
-    NSString *stageName = objc_getAssociatedObject(sender, "sgStage");
-    if (key.length) {
-        [AntForestManager.sharedInstance setValue:@(sender.on) forKey:key];
-        [[NSUserDefaults standardUserDefaults] setBool:sender.on forKey:key];
-        [AntForestManager.sharedInstance recordStage:[NSString stringWithFormat:@"%@已%@", stageName ?: @"功能", sender.on ? @"开启" : @"关闭"]];
-    }
-}
-@end
 
 static void showLogPanel(UIButton *button) {
     UIResponder *responder = button;
@@ -3697,53 +3754,3 @@ static void installHooks(void) {
     }
 }
 
-// ===== Sesame-GR 移植功能面板 =====
-
-@interface SesameGRListPanel : UIViewController
-@end
-@implementation SesameGRListPanel
-- (void)viewDidLoad {
-    [super viewDidLoad];
-    self.title = @"Sesame-GR 移植功能";
-    self.view.backgroundColor = UIColor.systemBackgroundColor;
-    UIScrollView *scrollView = [[UIScrollView alloc] init]; scrollView.translatesAutoresizingMaskIntoConstraints = NO; [self.view addSubview:scrollView];
-    UIView *contentView = [[UIView alloc] init]; contentView.translatesAutoresizingMaskIntoConstraints = NO; [scrollView addSubview:contentView];
-    NSArray *groups = @[@[@"蚂蚁森林", @"14 个移植功能", @"leaf.fill", @"forest"],
-                       @[@"蚂蚁庄园", @"7 个移植功能", @"oval.portrait.fill", @"manor"],
-                       @[@"芭芭农场", @"8 个移植功能", @"leaf.circle.fill", @"farm"]];
-    NSMutableArray<UIButton *> *buttons = [NSMutableArray array];
-    for (int i = 0; i < groups.count; i++) {
-        NSArray *g = groups[i];
-        UIButton *btn = [self settingsButtonWithTitle:g[0] detail:g[1] icon:g[2] action:@selector(openGroup:)];
-        btn.tag = i;
-        [buttons addObject:btn];
-        [contentView addSubview:btn];
-    }
-    [NSLayoutConstraint activateConstraints:@[
-        [scrollView.topAnchor constraintEqualToAnchor:self.view.topAnchor], [scrollView.leadingAnchor constraintEqualToAnchor:self.view.leadingAnchor], [scrollView.trailingAnchor constraintEqualToAnchor:self.view.trailingAnchor], [scrollView.bottomAnchor constraintEqualToAnchor:self.view.bottomAnchor],
-        [contentView.topAnchor constraintEqualToAnchor:scrollView.contentLayoutGuide.topAnchor], [contentView.leadingAnchor constraintEqualToAnchor:scrollView.contentLayoutGuide.leadingAnchor], [contentView.trailingAnchor constraintEqualToAnchor:scrollView.contentLayoutGuide.trailingAnchor], [contentView.bottomAnchor constraintEqualToAnchor:scrollView.contentLayoutGuide.bottomAnchor], [contentView.widthAnchor constraintEqualToAnchor:scrollView.frameLayoutGuide.widthAnchor],
-        [buttons[0].topAnchor constraintEqualToAnchor:contentView.topAnchor constant:16], [buttons[0].leadingAnchor constraintEqualToAnchor:contentView.leadingAnchor constant:16], [buttons[0].trailingAnchor constraintEqualToAnchor:contentView.trailingAnchor constant:-16], [buttons[0].heightAnchor constraintEqualToConstant:70],
-        [buttons[1].topAnchor constraintEqualToAnchor:buttons[0].bottomAnchor constant:12], [buttons[1].leadingAnchor constraintEqualToAnchor:buttons[0].leadingAnchor], [buttons[1].trailingAnchor constraintEqualToAnchor:buttons[0].trailingAnchor], [buttons[1].heightAnchor constraintEqualToConstant:70],
-        [buttons[2].topAnchor constraintEqualToAnchor:buttons[1].bottomAnchor constant:12], [buttons[2].leadingAnchor constraintEqualToAnchor:buttons[0].leadingAnchor], [buttons[2].trailingAnchor constraintEqualToAnchor:buttons[0].trailingAnchor], [buttons[2].heightAnchor constraintEqualToConstant:70],
-        [buttons[2].bottomAnchor constraintEqualToAnchor:contentView.bottomAnchor constant:-24],
-    ]];
-}
-- (void)openGroup:(UIButton *)sender {
-    if (sender.tag == 0) { [self.navigationController pushViewController:[[SesameGRForestPanel alloc] init] animated:YES]; }
-    else if (sender.tag == 1) { [self.navigationController pushViewController:[[SesameGRManorPanel alloc] init] animated:YES]; }
-    else { [self.navigationController pushViewController:[[SesameGRFarmPanel alloc] init] animated:YES]; }
-}
-- (UIButton *)settingsButtonWithTitle:(NSString *)title detail:(NSString *)detail icon:(NSString *)icon action:(SEL)action {
-    UIButton *button = [UIButton buttonWithType:UIButtonTypeSystem]; button.backgroundColor = UIColor.systemBackgroundColor; button.layer.cornerRadius = 16; button.contentHorizontalAlignment = UIControlContentHorizontalAlignmentLeft; button.translatesAutoresizingMaskIntoConstraints = NO; if (action) [button addTarget:self action:action forControlEvents:UIControlEventTouchUpInside];
-    UIImageView *image = [[UIImageView alloc] initWithImage:[UIImage systemImageNamed:icon]]; image.tintColor = [UIColor colorWithRed:0.07 green:0.31 blue:0.18 alpha:1.0]; image.translatesAutoresizingMaskIntoConstraints = NO;
-    UILabel *titleLabel = [[UILabel alloc] init]; titleLabel.text = title; titleLabel.font = [UIFont systemFontOfSize:16 weight:UIFontWeightSemibold]; titleLabel.textColor = UIColor.labelColor; titleLabel.translatesAutoresizingMaskIntoConstraints = NO;
-    UILabel *detailLabel = [[UILabel alloc] init]; detailLabel.text = detail; detailLabel.font = [UIFont systemFontOfSize:11]; detailLabel.textColor = UIColor.secondaryLabelColor; detailLabel.translatesAutoresizingMaskIntoConstraints = NO;
-    [button addSubview:image]; [button addSubview:titleLabel]; [button addSubview:detailLabel];
-    [NSLayoutConstraint activateConstraints:@[
-        [image.leadingAnchor constraintEqualToAnchor:button.leadingAnchor constant:14], [image.centerYAnchor constraintEqualToAnchor:button.centerYAnchor], [image.widthAnchor constraintEqualToConstant:22], [image.heightAnchor constraintEqualToConstant:22],
-        [titleLabel.leadingAnchor constraintEqualToAnchor:image.trailingAnchor constant:12], [titleLabel.topAnchor constraintEqualToAnchor:button.topAnchor constant:10],
-        [detailLabel.leadingAnchor constraintEqualToAnchor:titleLabel.leadingAnchor], [detailLabel.topAnchor constraintEqualToAnchor:titleLabel.bottomAnchor constant:2], [detailLabel.trailingAnchor constraintEqualToAnchor:button.trailingAnchor constant:-14],
-    ]];
-    return button;
-}
-@end
