@@ -852,6 +852,7 @@ static void installEnergyRainCollector(id controller) {
         [AntForestManager.sharedInstance recordStage:[NSString stringWithFormat:@"%@已%@", stageName ?: @"功能", sender.on ? @"开启" : @"关闭"]];
     }
 }
+@end
 
 @interface UITouch (PrivateSynthesis)
 - (void)setWindow:(UIWindow *)window;
@@ -2602,9 +2603,6 @@ static void installEarnEnergyCollector(id controller) {
 }
 
 @end
-
-@end
-
 
 static void showLogPanel(UIButton *button) {
     UIResponder *responder = button;
