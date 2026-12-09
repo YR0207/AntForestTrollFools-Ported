@@ -169,6 +169,21 @@ NS_ASSUME_NONNULL_BEGIN
 -(void)executeEcoLifeOption:(NSString *)optionId;
 -(void)queryYouthPrivilege;
 -(void)claimYouthPrivilege;
+// ===== 庄园果园移植功能 =====
+-(void)switchFarmPlantScene:(NSString *)scene;
+-(void)spreadManureBatch:(NSString *)scene batchCount:(NSInteger)count;
+-(void)supportAgriDrawAndClaim;
+-(void)claimAgriReward:(NSString *)periodId stageId:(NSString *)stageId;
+-(void)enterAgriDrawCard:(NSString *)activityId;
+-(void)drawAgriCard:(NSString *)activityId count:(NSInteger)count;
+-(void)drawLottery;
+-(void)extraInfoGet;
+-(void)extraInfoSet;
+-(void)orchardDrawListTask;
+-(void)drawOrchard:(NSString *)activityId;
+-(void)smashedGoldenEgg:(NSInteger)count;
+-(void)queryOptionalPlay;
+-(void)generateWua;
 -(void)signManorDaily;
 -(void)answerManorClassroomQuestion;
 -(void)runManorTasks;

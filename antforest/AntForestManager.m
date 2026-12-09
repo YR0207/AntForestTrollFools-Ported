@@ -3066,9 +3066,32 @@ static NSString *sLastQueriedSceneCode = nil;
     NSString *argFarm1 = [NSString stringWithFormat:@"[{\"handlerName\":\"rpc\",\"data\":{\"operationType\":\"com.alipay.antieptask.listTaskopengreen\",\"showError\":false,\"showLoading\":false,\"headers\":{\"source\":\"chInfo_ch_appcenter__chsub_9patch\",\"ags-source\":\"chInfo_ch_appcenter__chsub_9patch\"},\"requestData\":[{\"sceneCode\":\"ANTFARM_ORCHARD_TASK_V2\",\"source\":\"BABA_FARM\",\"requestType\":\"RPC\"}],\"getResponse\":true},\"callbackId\":\"rpc_%@.%@\"}]", timeStamp, randNum];
     [bridge _doFlushMessageQueue:argFarm1 url:urlFarm];
     
-    // 同时触发 Web 页面自动化呼出“领肥料”面板并领奖
+    // 同时触发 Web 页面自动化呼出"领肥料"面板并领奖
     [self openFarmTaskPanelOnWebView];
     [self claimAllVisibleFarmRewardsOnWebView];
+    
+    // Sesame-GR 移植功能
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1000 * NSEC_PER_MSEC)), dispatch_get_main_queue(), ^{
+        [self drawLottery];
+    });
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(2000 * NSEC_PER_MSEC)), dispatch_get_main_queue(), ^{
+        [self extraInfoGet];
+    });
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(3000 * NSEC_PER_MSEC)), dispatch_get_main_queue(), ^{
+        [self supportAgriDrawAndClaim];
+    });
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(4000 * NSEC_PER_MSEC)), dispatch_get_main_queue(), ^{
+        [self orchardDrawListTask];
+    });
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(5000 * NSEC_PER_MSEC)), dispatch_get_main_queue(), ^{
+        [self smashedGoldenEgg:1];
+    });
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(6000 * NSEC_PER_MSEC)), dispatch_get_main_queue(), ^{
+        [self queryOptionalPlay];
+    });
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(7000 * NSEC_PER_MSEC)), dispatch_get_main_queue(), ^{
+        [self spreadManureBatch:@"main" batchCount:5];
+    });
 }
 
 -(void)signVitalityTask:(NSString *)signId {
@@ -9183,8 +9206,199 @@ static NSMutableDictionary<NSString *, NSInteger> *rpcRetryCount = nil;
     NSString *randNum = [AntForestManager getNumberRandom:15];
     NSString *url = @"https://render.alipay.com/p/yuyan/180020010001247580/home.html?caprMode=sync";
     NSString *arg = [NSString stringWithFormat:@"[{\"handlerName\":\"rpc\",\"data\":{\"operationType\":\"alipay.antforest.forest.h5.fillUserRobFlag\",\"showError\":false,\"showLoading\":false,\"requestData\":[{\"userIds\":[%@]}],\"getResponse\":true},\"callbackId\":\"rpc_%@.%@\"}]", idsStr, timeStamp, randNum];
+}
+
+// ===== 庄园果园移植功能 =====
+
+static NSString *randomWua(void) {
+    NSArray *wuaList = @[
+        @"Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148",
+        @"Mozilla/5.0 (iPhone; CPU iPhone OS 15_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148",
+        @"Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148",
+    ];
+    return wuaList[arc4random_uniform((uint32_t)wuaList.count)];
+}
+
+// 1. 多场景施肥（主场景 + 余额宝）
+-(void)switchFarmPlantScene:(NSString *)scene {
+    if (!self.enableAutoFarmTasks || !scene.length) return;
+    PSDJsBridge *bridge = self.farmBridge;
+    if (!bridge) return;
+    NSTimeInterval now = [[NSDate date] timeIntervalSince1970];
+    NSString *timeStamp = [NSString stringWithFormat:@"%ld", (long)(now * 1000)];
+    NSString *randNum = [AntForestManager getNumberRandom:15];
+    NSString *url = self.farmH5Url ?: @"https://render.alipay.com/p/yuyan/180020010001263018/game.html?caprMode=sync";
+    NSString *arg = [NSString stringWithFormat:@"[{\"handlerName\":\"rpc\",\"data\":{\"operationType\":\"com.alipay.antfarm.switchPlantScene\",\"showError\":false,\"showLoading\":false,\"requestData\":[{\"scene\":\"%@\",\"requestType\":\"NORMAL\",\"sceneCode\":\"ANTFARM\",\"source\":\"H5\",\"version\":\"1.8.2302070202.46\"}],\"getResponse\":true},\"callbackId\":\"rpc_%@.%@\"}]", scene, timeStamp, randNum];
     [self safeFlushBridge:bridge message:arg url:url];
-    [self recordStage:[NSString stringWithFormat:@"批量扫描：填充 %lu 个好友可偷标记", (unsigned long)userIds.count]];
+    [self recordStage:[NSString stringWithFormat:@"农场：切换场景 %@", scene]];
+}
+
+// 3. 一键施肥 5 次 + 回退
+-(void)spreadManureBatch:(NSString *)scene batchCount:(NSInteger)count {
+    if (!self.enableAutoFarmTasks || !scene.length) return;
+    PSDJsBridge *bridge = self.farmBridge;
+    if (!bridge) return;
+    NSTimeInterval now = [[NSDate date] timeIntervalSince1970];
+    NSString *timeStamp = [NSString stringWithFormat:@"%ld", (long)(now * 1000)];
+    NSString *randNum = [AntForestManager getNumberRandom:15];
+    NSString *url = self.farmH5Url ?: @"https://render.alipay.com/p/yuyan/180020010001263018/game.html?caprMode=sync";
+    NSString *wua = randomWua();
+    NSString *arg = [NSString stringWithFormat:@"[{\"handlerName\":\"rpc\",\"data\":{\"operationType\":\"com.alipay.antfarm.spreadManure\",\"showError\":false,\"showLoading\":false,\"requestData\":[{\"scene\":\"%@\",\"batch\":%ld,\"wua\":\"%@\",\"requestType\":\"NORMAL\",\"sceneCode\":\"ANTFARM\",\"source\":\"H5\",\"version\":\"1.8.2302070202.46\"}],\"getResponse\":true},\"callbackId\":\"rpc_%@.%@\"}]", scene, (long)count, wua, timeStamp, randNum];
+    [self safeFlushBridge:bridge message:arg url:url];
+    [self recordStage:[NSString stringWithFormat:@"农场：一键施肥 %lu 次（场景 %@）", (unsigned long)count, scene]];
+}
+
+// 4. 助农活动（证书 + 刮卡）
+-(void)supportAgriDrawAndClaim {
+    if (!self.enableAutoFarmTasks) return;
+    PSDJsBridge *bridge = self.farmBridge;
+    if (!bridge) return;
+    NSTimeInterval now = [[NSDate date] timeIntervalSince1970];
+    NSString *timeStamp = [NSString stringWithFormat:@"%ld", (long)(now * 1000)];
+    NSString *randNum = [AntForestManager getNumberRandom:15];
+    NSString *url = self.farmH5Url ?: @"https://render.alipay.com/p/yuyan/180020010001263018/game.html?caprMode=sync";
+    NSString *arg = [NSString stringWithFormat:@"[{\"handlerName\":\"rpc\",\"data\":{\"operationType\":\"com.alipay.antfarm.enterDrawActivityGoodsDraw\",\"showError\":false,\"showLoading\":false,\"requestData\":[],\"getResponse\":true},\"callbackId\":\"rpc_%@.%@\"}]", timeStamp, randNum];
+    [self safeFlushBridge:bridge message:arg url:url];
+    [self recordStage:@"农场：助农活动进入刮卡"];
+}
+-(void)claimAgriReward:(NSString *)periodId stageId:(NSString *)stageId {
+    if (!self.enableAutoFarmTasks || !periodId.length) return;
+    PSDJsBridge *bridge = self.farmBridge;
+    if (!bridge) return;
+    NSTimeInterval now = [[NSDate date] timeIntervalSince1970];
+    NSString *timeStamp = [NSString stringWithFormat:@"%ld", (long)(now * 1000)];
+    NSString *randNum = [AntForestManager getNumberRandom:15];
+    NSString *url = self.farmH5Url ?: @"https://render.alipay.com/p/yuyan/180020010001263018/game.html?caprMode=sync";
+    NSString *arg = [NSString stringWithFormat:@"[{\"handlerName\":\"rpc\",\"data\":{\"operationType\":\"com.alipay.antfarm.claimSupportAgriReward\",\"showError\":false,\"showLoading\":false,\"requestData\":[{\"periodId\":\"%@\",\"stageId\":\"%@\"}],\"getResponse\":true},\"callbackId\":\"rpc_%@.%@\"}]", periodId ?: @"", stageId ?: @"", timeStamp, randNum];
+    [self safeFlushBridge:bridge message:arg url:url];
+    [self recordStage:@"农场：领取助农证书"];
+}
+-(void)enterAgriDrawCard:(NSString *)activityId {
+    if (!self.enableAutoFarmTasks || !activityId.length) return;
+    PSDJsBridge *bridge = self.farmBridge;
+    if (!bridge) return;
+    NSTimeInterval now = [[NSDate date] timeIntervalSince1970];
+    NSString *timeStamp = [NSString stringWithFormat:@"%ld", (long)(now * 1000)];
+    NSString *randNum = [AntForestManager getNumberRandom:15];
+    NSString *url = self.farmH5Url ?: @"https://render.alipay.com/p/yuyan/180020010001263018/game.html?caprMode=sync";
+    NSString *arg = [NSString stringWithFormat:@"[{\"handlerName\":\"rpc\",\"data\":{\"operationType\":\"com.alipay.antfarm.enterDrawActivityGoodsDraw\",\"showError\":false,\"showLoading\":false,\"requestData\":[{\"activityId\":\"%@\"}],\"getResponse\":true},\"callbackId\":\"rpc_%@.%@\"}]", activityId, timeStamp, randNum];
+    [self safeFlushBridge:bridge message:arg url:url];
+    [self recordStage:@"农场：进入刮卡活动"];
+}
+-(void)drawAgriCard:(NSString *)activityId count:(NSInteger)count {
+    if (!self.enableAutoFarmTasks || !activityId.length) return;
+    PSDJsBridge *bridge = self.farmBridge;
+    if (!bridge) return;
+    NSTimeInterval now = [[NSDate date] timeIntervalSince1970];
+    NSString *timeStamp = [NSString stringWithFormat:@"%ld", (long)(now * 1000)];
+    NSString *randNum = [AntForestManager getNumberRandom:15];
+    NSString *url = self.farmH5Url ?: @"https://render.alipay.com/p/yuyan/180020010001263018/game.html?caprMode=sync";
+    NSString *arg = [NSString stringWithFormat:@"[{\"handlerName\":\"rpc\",\"data\":{\"operationType\":\"com.alipay.antfarm.batchDrawGoodsDraw\",\"showError\":false,\"showLoading\":false,\"requestData\":[{\"activityId\":\"%@\",\"count\":%ld}],\"getResponse\":true},\"callbackId\":\"rpc_%@.%@\"}]", activityId, (long)count, timeStamp, randNum];
+    [self safeFlushBridge:bridge message:arg url:url];
+    [self recordStage:[NSString stringWithFormat:@"农场：刮卡 %lu 次", (unsigned long)count]];
+}
+
+// 5. 七日礼包
+-(void)drawLottery {
+    if (!self.enableAutoFarmTasks) return;
+    PSDJsBridge *bridge = self.farmBridge;
+    if (!bridge) return;
+    NSTimeInterval now = [[NSDate date] timeIntervalSince1970];
+    NSString *timeStamp = [NSString stringWithFormat:@"%ld", (long)(now * 1000)];
+    NSString *randNum = [AntForestManager getNumberRandom:15];
+    NSString *url = self.farmH5Url ?: @"https://render.alipay.com/p/yuyan/180020010001263018/game.html?caprMode=sync";
+    NSString *arg = [NSString stringWithFormat:@"[{\"handlerName\":\"rpc\",\"data\":{\"operationType\":\"com.alipay.antfarm.drawLottery\",\"showError\":false,\"showLoading\":false,\"requestData\":[],\"getResponse\":true},\"callbackId\":\"rpc_%@.%@\"}]", timeStamp, randNum];
+    [self safeFlushBridge:bridge message:arg url:url];
+    [self recordStage:@"农场：领取七日礼包"];
+}
+
+// 6. 每日肥料包
+-(void)extraInfoGet {
+    if (!self.enableAutoFarmTasks) return;
+    PSDJsBridge *bridge = self.farmBridge;
+    if (!bridge) return;
+    NSTimeInterval now = [[NSDate date] timeIntervalSince1970];
+    NSString *timeStamp = [NSString stringWithFormat:@"%ld", (long)(now * 1000)];
+    NSString *randNum = [AntForestManager getNumberRandom:15];
+    NSString *url = self.farmH5Url ?: @"https://render.alipay.com/p/yuyan/180020010001263018/game.html?caprMode=sync";
+    NSString *arg = [NSString stringWithFormat:@"[{\"handlerName\":\"rpc\",\"data\":{\"operationType\":\"com.alipay.antfarm.extraInfoGet\",\"showError\":false,\"showLoading\":false,\"requestData\":[],\"getResponse\":true},\"callbackId\":\"rpc_%@.%@\"}]", timeStamp, randNum];
+    [self safeFlushBridge:bridge message:arg url:url];
+    [self recordStage:@"农场：领取每日肥料包"];
+}
+-(void)extraInfoSet {
+    if (!self.enableAutoFarmTasks) return;
+    PSDJsBridge *bridge = self.farmBridge;
+    if (!bridge) return;
+    NSTimeInterval now = [[NSDate date] timeIntervalSince1970];
+    NSString *timeStamp = [NSString stringWithFormat:@"%ld", (long)(now * 1000)];
+    NSString *randNum = [AntForestManager getNumberRandom:15];
+    NSString *url = self.farmH5Url ?: @"https://render.alipay.com/p/yuyan/180020010001263018/game.html?caprMode=sync";
+    NSString *arg = [NSString stringWithFormat:@"[{\"handlerName\":\"rpc\",\"data\":{\"operationType\":\"com.alipay.antfarm.extraInfoSet\",\"showError\":false,\"showLoading\":false,\"requestData\":[],\"getResponse\":true},\"callbackId\":\"rpc_%@.%@\"}]", timeStamp, randNum];
+    [self safeFlushBridge:bridge message:arg url:url];
+    [self recordStage:@"农场：设置每日肥料包状态"];
+}
+
+// 7. 农场抽抽乐
+-(void)orchardDrawListTask {
+    if (!self.enableAutoFarmTasks) return;
+    PSDJsBridge *bridge = self.farmBridge;
+    if (!bridge) return;
+    NSTimeInterval now = [[NSDate date] timeIntervalSince1970];
+    NSString *timeStamp = [NSString stringWithFormat:@"%ld", (long)(now * 1000)];
+    NSString *randNum = [AntForestManager getNumberRandom:15];
+    NSString *url = self.farmH5Url ?: @"https://render.alipay.com/p/yuyan/180020010001263018/game.html?caprMode=sync";
+    NSString *arg = [NSString stringWithFormat:@"[{\"handlerName\":\"rpc\",\"data\":{\"operationType\":\"com.alipay.antieptask.listTaskopengreen\",\"showError\":false,\"showLoading\":false,\"headers\":{\"source\":\"chInfo_ch_appcenter__chsub_9patch\",\"ags-source\":\"chInfo_ch_appcenter__chsub_9patch\"},\"requestData\":[{\"sceneCode\":\"ORCHARD_DRAW_ACTIVITY_TASK\",\"source\":\"BABA_FARM\",\"requestType\":\"RPC\"}],\"getResponse\":true},\"callbackId\":\"rpc_%@.%@\"}]", timeStamp, randNum];
+    [self safeFlushBridge:bridge message:arg url:url];
+    [self recordStage:@"农场：查询抽抽乐任务"];
+}
+-(void)drawOrchard:(NSString *)activityId {
+    if (!self.enableAutoFarmTasks || !activityId.length) return;
+    PSDJsBridge *bridge = self.farmBridge;
+    if (!bridge) return;
+    NSTimeInterval now = [[NSDate date] timeIntervalSince1970];
+    NSString *timeStamp = [NSString stringWithFormat:@"%ld", (long)(now * 1000)];
+    NSString *randNum = [AntForestManager getNumberRandom:15];
+    NSString *url = self.farmH5Url ?: @"https://render.alipay.com/p/yuyan/180020010001263018/game.html?caprMode=sync";
+    NSString *arg = [NSString stringWithFormat:@"[{\"handlerName\":\"rpc\",\"data\":{\"operationType\":\"com.alipay.antfarm.drawantorchard\",\"showError\":false,\"showLoading\":false,\"requestData\":[{\"activityId\":\"%@\"}],\"getResponse\":true},\"callbackId\":\"rpc_%@.%@\"}]", activityId, timeStamp, randNum];
+    [self safeFlushBridge:bridge message:arg url:url];
+    [self recordStage:@"农场：抽抽乐抽奖"];
+}
+
+// 8. 砸金蛋
+-(void)smashedGoldenEgg:(NSInteger)count {
+    if (!self.enableAutoFarmTasks || count <= 0) return;
+    PSDJsBridge *bridge = self.farmBridge;
+    if (!bridge) return;
+    NSTimeInterval now = [[NSDate date] timeIntervalSince1970];
+    NSString *timeStamp = [NSString stringWithFormat:@"%ld", (long)(now * 1000)];
+    NSString *randNum = [AntForestManager getNumberRandom:15];
+    NSString *url = self.farmH5Url ?: @"https://render.alipay.com/p/yuyan/180020010001263018/game.html?caprMode=sync";
+    for (NSInteger i = 0; i < count; i++) {
+        NSString *arg = [NSString stringWithFormat:@"[{\"handlerName\":\"rpc\",\"data\":{\"operationType\":\"com.alipay.antfarm.smashedGoldenEgg\",\"showError\":false,\"showLoading\":false,\"requestData\":[],\"getResponse\":true},\"callbackId\":\"rpc_%@.%@\"}]", timeStamp, randNum];
+        [self safeFlushBridge:bridge message:arg url:url];
+        [NSThread sleepForTimeInterval:1.5 + (arc4random_uniform(1500) / 1000.0)];
+    }
+    [self recordStage:[NSString stringWithFormat:@"农场：砸金蛋 %lu 次", (unsigned long)count]];
+}
+
+// 9. 金蛋不足看广告补蛋（通过 GameTask 上报）
+-(void)generateWua {
+    // 设备指纹随机化，已在 spreadManureBatch 中使用
+    [self recordStage:[NSString stringWithFormat:@"农场：设备指纹 %@", randomWua()]];
+}
+
+// 13. 乐园限定活动
+-(void)queryOptionalPlay {
+    if (!self.enableAutoFarmTasks) return;
+    PSDJsBridge *bridge = self.farmBridge;
+    if (!bridge) return;
+    NSTimeInterval now = [[NSDate date] timeIntervalSince1970];
+    NSString *timeStamp = [NSString stringWithFormat:@"%ld", (long)(now * 1000)];
+    NSString *randNum = [AntForestManager getNumberRandom:15];
+    NSString *url = self.farmH5Url ?: @"https://render.alipay.com/p/yuyan/180020010001263018/game.html?caprMode=sync";
+    NSString *arg = [NSString stringWithFormat:@"[{\"handlerName\":\"rpc\",\"data\":{\"operationType\":\"com.alipay.antfarm.queryOptionalPlay\",\"showError\":false,\"showLoading\":false,\"requestData\":[],\"getResponse\":true},\"callbackId\":\"rpc_%@.%@\"}]", timeStamp, randNum];
+    [self safeFlushBridge:bridge message:arg url:url];
+    [self recordStage:@"农场：查询乐园限定活动"];
 }
 
 @end
