@@ -1967,7 +1967,7 @@ static NSMutableDictionary *friendOceanCleanCounts = nil;
 
 -(void)cleanMyOceanThoroughly {
     if (!isWithinTaskActiveHours()) return;
-    if (!self.enableCleanOcean || (!self.jsBridge && !self.oceanBridge)) return;
+    if (!NO || (!self.jsBridge && !self.oceanBridge)) return;
     myOceanCleanCount = 0;
     [self cleanMyOcean];
 }
@@ -2024,7 +2024,7 @@ static NSMutableDictionary *friendOceanCleanCounts = nil;
         }
         return;
     }
-    if (!self.enableCleanOcean) return;
+    if (!NO) return;
     NSString *today = getCurrentDateString();
     NSUserDefaults *defaults = NSUserDefaults.standardUserDefaults;
     if (![[defaults stringForKey:@"oceanCleanedDate"] isEqualToString:today]) {
@@ -7030,7 +7030,7 @@ static const NSUInteger kOceanMaxCleanPerRound = 5;
         return;
     }
     id bridge = self.oceanBridge ?: self.jsBridge;
-    if (!self.enableCleanOcean || !bridge) {
+    if (!NO || !bridge) {
         if (oceanRunning) [self oceanStopWithReason:@"任务已停止或桥接不可用"];
         return;
     }
@@ -7089,7 +7089,7 @@ static const NSUInteger kOceanMaxCleanPerRound = 5;
             oceanCurrentUserId = nil;
             double delaySec = 0.5 + (arc4random_uniform(500) / 1000.0);
             dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delaySec * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-                if (self.enableCleanOcean) [self oceanSendNext];
+                if (NO) [self oceanSendNext];
             });
         }
     });
@@ -7098,7 +7098,7 @@ static const NSUInteger kOceanMaxCleanPerRound = 5;
 static BOOL oceanPlanLoggedThisRound = NO;
 
 -(void)scanOceanForFriends:(NSArray<NSString *> *)friendIds {
-    if (!self.enableCleanOcean || !friendIds.count) return;
+    if (!NO || !friendIds.count) return;
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
         oceanQueue = [NSMutableArray array];
@@ -7359,7 +7359,7 @@ static BOOL oceanPlanLoggedThisRound = NO;
         void (^runRoutineTasksBlock)(void) = ^{
             if (!self.enableAutoCollect) return;
             NSString *today = getCurrentDateString();
-            if (self.enableCleanOcean && isWithinTaskActiveHours()) {
+            if (NO && isWithinTaskActiveHours()) {
                 static NSString *sLastDayOceanActiveHoursTriggered = nil;
                 if (![sLastDayOceanActiveHoursTriggered isEqualToString:today]) {
                     sLastDayOceanActiveHoursTriggered = today;
@@ -7785,7 +7785,7 @@ static BOOL oceanPlanLoggedThisRound = NO;
                         myOceanCleanCount++;
                         if (myOceanCleanCount < 8) {
                             dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(600 * NSEC_PER_MSEC)), dispatch_get_main_queue(), ^{
-                                if (self.enableCleanOcean && (self.jsBridge || self.oceanBridge)) {
+                                if (NO && (self.jsBridge || self.oceanBridge)) {
                                     [self cleanMyOcean];
                                 }
                             });
@@ -7796,7 +7796,7 @@ static BOOL oceanPlanLoggedThisRound = NO;
                         oceanRequestToken++;
                         double delaySec = 2.5 + (arc4random_uniform(1500) / 1000.0);
                         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delaySec * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-                            if (self.enableCleanOcean) [self oceanSendNext];
+                            if (NO) [self oceanSendNext];
                         });
                     }
                 } else if (!isSelfOcean && (oceanRunning || isOceanCleanOp || isOceanSilentResp)) {
@@ -7814,7 +7814,7 @@ static BOOL oceanPlanLoggedThisRound = NO;
                         oceanRequestToken++;
                         double delaySec = 1.0 + (arc4random_uniform(800) / 1000.0);
                         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delaySec * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-                            if (self.enableCleanOcean) [self oceanSendNext];
+                            if (NO) [self oceanSendNext];
                         });
                     }
                 }
@@ -7824,7 +7824,7 @@ static BOOL oceanPlanLoggedThisRound = NO;
                 oceanCurrentUserId = nil;
                 oceanRequestToken++;
                 dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.0 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-                    if (self.enableCleanOcean) [self oceanSendNext];
+                    if (NO) [self oceanSendNext];
                 });
             }
             NSArray *list = nil;
@@ -8676,7 +8676,7 @@ static BOOL oceanPlanLoggedThisRound = NO;
                 });
                 if (self.isScanRunning) {
                     self.lastSilentRankCallbackId = nil;
-                    if (self.enableCleanOcean && fr.allKeys.count > 0) {
+                    if (NO && fr.allKeys.count > 0) {
                         [self scanOceanForFriends:fr.allKeys];
                     }
                     // 仅在设置页手动刷新浇水列表时执行分页补全，日常自动扫描绝不自动翻页覆盖
