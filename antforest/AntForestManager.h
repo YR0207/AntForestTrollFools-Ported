@@ -82,6 +82,39 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic) NSInteger lastManorFoodStockLimit; // 背包饲料存量上限
 @property (nonatomic, copy) NSString *lastManorManureCollectDate; // 最近一次收取小鸡肥料的日期
 @property (nonatomic) BOOL manorTaskPanelOpened; // 是否已打开领饲料面板
+// ===== Sesame-GR 移植功能开关（默认关闭） =====
+// 蚂蚁森林组
+@property (assign, nonatomic) BOOL enableSGBatchCollect; // 批量一键收取
+@property (assign, nonatomic) BOOL enableSGMultiplierCard; // 翻倍卡智能规划
+@property (assign, nonatomic) BOOL enableSGRobExpand; // 翻倍卡额外能量
+@property (assign, nonatomic) BOOL enableSGPkEnergy; // PK榜能量收取
+@property (assign, nonatomic) BOOL enableSGMedicalHealth; // 医疗健康能量
+@property (assign, nonatomic) BOOL enableSGGreenRent; // 绿色租赁
+@property (assign, nonatomic) BOOL enableSGGreenLife; // 森林集市
+@property (assign, nonatomic) BOOL enableSGReadForest; // 无纸阅读
+@property (assign, nonatomic) BOOL enableSGEcoLife; // 绿色行动
+@property (assign, nonatomic) BOOL enableSGYouthPrivilege; // 青春特权
+@property (assign, nonatomic) BOOL enableSGRetry; // 重试机制
+@property (assign, nonatomic) BOOL enableSGRateLimit; // RPC限流
+@property (assign, nonatomic) BOOL enableSGBatchScan; // 能量榜批量扫描
+@property (assign, nonatomic) BOOL enableSGTimeOffset; // 服务器时间差补偿
+// 芭芭农场组
+@property (assign, nonatomic) BOOL enableSGFarmMultiScene; // 多场景施肥
+@property (assign, nonatomic) BOOL enableSGFarmBatchManure; // 一键施肥5次
+@property (assign, nonatomic) BOOL enableSGAgriDraw; // 助农活动
+@property (assign, nonatomic) BOOL enableSGFarmLottery; // 七日礼包
+@property (assign, nonatomic) BOOL enableSGFarmExtraInfo; // 每日肥料包
+@property (assign, nonatomic) BOOL enableSGFarmDrawGame; // 农场抽抽乐
+@property (assign, nonatomic) BOOL enableSGGoldenEgg; // 砸金蛋
+@property (assign, nonatomic) BOOL enableSGOptionalPlay; // 乐园限定活动
+// 蚂蚁庄园组
+@property (assign, nonatomic) BOOL enableSGManorSleep; // 小鸡睡觉
+@property (assign, nonatomic) BOOL enableSGManorWakeUp; // 小鸡起床
+@property (assign, nonatomic) BOOL enableSGManorRecall; // 召回小鸡
+@property (assign, nonatomic) BOOL enableSGManorSnack; // 厨房做面包
+@property (assign, nonatomic) BOOL enableSGManorChef; // 小鸡大厨任务
+@property (assign, nonatomic) BOOL enableSGManorDiary; // 小鸡日记
+@property (assign, nonatomic) BOOL enableSGManorVideo; // 庄园小视频
 @property (assign, nonatomic) BOOL enableAutoDodoTasks; // 神奇物种（DODO）自动任务
 @property (nonatomic, weak) id dodoBridge; // 神奇物种 H5 Bridge
 @property (nonatomic, copy) NSString *dodoH5Url; // 神奇物种当前 URL

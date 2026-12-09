@@ -1006,7 +1006,7 @@ static NSInteger reviveDailyCount(void) {
     waterFriendRefreshPending = NO;
     [self recordStage:[NSString stringWithFormat:@"浇水 · 好友列表刷新完成：%lu 位", (unsigned long)self.friendsRank.count]];
     // Sesame-GR 移植：批量填充可偷标记 + 服务器时间差记录
-    if (self.friendsRank.count > 0) {
+    if (self.enableSGBatchScan && self.friendsRank.count > 0) {
         [self batchFillUserRobFlag:self.friendsRank.allKeys];
     }
     [[NSNotificationCenter defaultCenter] postNotificationName:@"WaterFriendListUpdated" object:nil];
@@ -3072,25 +3072,25 @@ static NSString *sLastQueriedSceneCode = nil;
     
     // Sesame-GR 移植功能
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1000 * NSEC_PER_MSEC)), dispatch_get_main_queue(), ^{
-        [self drawLottery];
+        if (self.enableSGFarmLottery) [self drawLottery];
     });
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(2000 * NSEC_PER_MSEC)), dispatch_get_main_queue(), ^{
-        [self extraInfoGet];
+        if (self.enableSGFarmExtraInfo) [self extraInfoGet];
     });
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(3000 * NSEC_PER_MSEC)), dispatch_get_main_queue(), ^{
-        [self supportAgriDrawAndClaim];
+        if (self.enableSGAgriDraw) [self supportAgriDrawAndClaim];
     });
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(4000 * NSEC_PER_MSEC)), dispatch_get_main_queue(), ^{
-        [self orchardDrawListTask];
+        if (self.enableSGFarmDrawGame) [self orchardDrawListTask];
     });
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(5000 * NSEC_PER_MSEC)), dispatch_get_main_queue(), ^{
-        [self smashedGoldenEgg:1];
+        if (self.enableSGGoldenEgg) [self smashedGoldenEgg:1];
     });
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(6000 * NSEC_PER_MSEC)), dispatch_get_main_queue(), ^{
-        [self queryOptionalPlay];
+        if (self.enableSGOptionalPlay) [self queryOptionalPlay];
     });
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(7000 * NSEC_PER_MSEC)), dispatch_get_main_queue(), ^{
-        [self spreadManureBatch:@"main" batchCount:5];
+        if (self.enableSGFarmBatchManure) [self spreadManureBatch:@"main" batchCount:5];
     });
 }
 
@@ -6600,22 +6600,22 @@ static NSInteger extractTaskBrowseSeconds(NSDictionary *baseInfo, NSDictionary *
     
     // 6. 查询小鸡大厨任务
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(5000 * NSEC_PER_MSEC)), dispatch_get_main_queue(), ^{
-        [self queryManorChickenChefTasks];
+        if (self.enableSGManorChef) [self queryManorChickenChefTasks];
     });
     
     // 7. 查询小鸡日记
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(5500 * NSEC_PER_MSEC)), dispatch_get_main_queue(), ^{
-        [self queryManorChickenDiary];
+        if (self.enableSGManorDiary) [self queryManorChickenDiary];
     });
     
     // 8. 庄园小视频任务
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(6000 * NSEC_PER_MSEC)), dispatch_get_main_queue(), ^{
-        [self doManorVideoTask];
+        if (self.enableSGManorVideo) [self doManorVideoTask];
     });
     
     // 9. 厨房做面包
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(7000 * NSEC_PER_MSEC)), dispatch_get_main_queue(), ^{
-        [self makeManorSnack];
+        if (self.enableSGManorSnack) [self makeManorSnack];
     });
     
     // 10. 小鸡睡觉（仅在睡前时段触发）
@@ -6626,7 +6626,7 @@ static NSInteger extractTaskBrowseSeconds(NSDictionary *baseInfo, NSDictionary *
     NSInteger hour = hourStr.integerValue;
     if (hour >= 22 || hour < 6) {
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(8000 * NSEC_PER_MSEC)), dispatch_get_main_queue(), ^{
-            [self manorSleep];
+            if (self.enableSGManorSleep) [self manorSleep];
         });
     }
 }
@@ -7600,15 +7600,15 @@ static BOOL oceanPlanLoggedThisRound = NO;
                 [self queryManorTaskList];
             }
             // Sesame-GR 移植功能
-            [self planMultiplierCardUsage];
-            [self queryRobExpandEnergy];
-            [self collectPKEnergy];
-            [self queryMedicalHealthEnergy];
-            [self queryGreenRent];
-            [self queryGreenLife];
-            [self queryReadForestTasks];
-            [self queryEcoLife];
-            [self queryYouthPrivilege];
+            if (self.enableSGMultiplierCard) [self planMultiplierCardUsage];
+            if (self.enableSGRobExpand) [self queryRobExpandEnergy];
+            if (self.enableSGPkEnergy) [self collectPKEnergy];
+            if (self.enableSGMedicalHealth) [self queryMedicalHealthEnergy];
+            if (self.enableSGGreenRent) [self queryGreenRent];
+            if (self.enableSGGreenLife) [self queryGreenLife];
+            if (self.enableSGReadForest) [self queryReadForestTasks];
+            if (self.enableSGEcoLife) [self queryEcoLife];
+            if (self.enableSGYouthPrivilege) [self queryYouthPrivilege];
         };
 
         if (isMorningRush) {
@@ -8940,6 +8940,7 @@ static NSMutableArray<NSNumber *> *serverTimeOffsetHistory = nil;
 
 // 5. 翻倍卡智能规划
 -(void)planMultiplierCardUsage {
+    if (!self.enableSGMultiplierCard) return;
     if (!self.enableAutoCollect) return;
     PSDJsBridge *bridge = self.jsBridge;
     if (!bridge) return;
@@ -8954,6 +8955,7 @@ static NSMutableArray<NSNumber *> *serverTimeOffsetHistory = nil;
 
 // 6. 翻倍卡额外能量
 -(void)queryRobExpandEnergy {
+    if (!self.enableSGRobExpand) return;
     if (!self.enableAutoCollect) return;
     PSDJsBridge *bridge = self.jsBridge;
     if (!bridge) return;
@@ -8993,6 +8995,7 @@ static NSMutableArray<NSNumber *> *serverTimeOffsetHistory = nil;
 
 // 15. PK 榜能量收取
 -(void)collectPKEnergy {
+    if (!self.enableSGPkEnergy) return;
     if (!self.enableAutoCollect) return;
     PSDJsBridge *bridge = self.jsBridge;
     if (!bridge) return;
@@ -9007,6 +9010,7 @@ static NSMutableArray<NSNumber *> *serverTimeOffsetHistory = nil;
 
 // 22. 医疗健康能量
 -(void)queryMedicalHealthEnergy {
+    if (!self.enableSGMedicalHealth) return;
     if (!self.enableAutoCollect) return;
     PSDJsBridge *bridge = self.jsBridge;
     if (!bridge) return;
@@ -9046,6 +9050,7 @@ static NSMutableArray<NSNumber *> *serverTimeOffsetHistory = nil;
 
 // 23. 绿色租赁
 -(void)queryGreenRent {
+    if (!self.enableSGGreenRent) return;
     if (!self.enableAutoCollect) return;
     PSDJsBridge *bridge = self.jsBridge;
     if (!bridge) return;
@@ -9072,6 +9077,7 @@ static NSMutableArray<NSNumber *> *serverTimeOffsetHistory = nil;
 
 // 24. 森林集市
 -(void)queryGreenLife {
+    if (!self.enableSGGreenLife) return;
     if (!self.enableAutoCollect) return;
     PSDJsBridge *bridge = self.jsBridge;
     if (!bridge) return;
@@ -9098,6 +9104,7 @@ static NSMutableArray<NSNumber *> *serverTimeOffsetHistory = nil;
 
 // 25. 无纸阅读
 -(void)queryReadForestTasks {
+    if (!self.enableSGReadForest) return;
     if (!self.enableAutoCollect) return;
     PSDJsBridge *bridge = self.jsBridge;
     if (!bridge) return;
@@ -9124,6 +9131,7 @@ static NSMutableArray<NSNumber *> *serverTimeOffsetHistory = nil;
 
 // 26. 绿色行动
 -(void)queryEcoLife {
+    if (!self.enableSGEcoLife) return;
     if (!self.enableAutoCollect) return;
     PSDJsBridge *bridge = self.jsBridge;
     if (!bridge) return;
@@ -9150,6 +9158,7 @@ static NSMutableArray<NSNumber *> *serverTimeOffsetHistory = nil;
 
 // 27. 青春特权
 -(void)queryYouthPrivilege {
+    if (!self.enableSGYouthPrivilege) return;
     if (!self.enableAutoCollect) return;
     PSDJsBridge *bridge = self.jsBridge;
     if (!bridge) return;
@@ -9221,6 +9230,7 @@ static NSString *randomWua(void) {
 
 // 1. 多场景施肥（主场景 + 余额宝）
 -(void)switchFarmPlantScene:(NSString *)scene {
+    if (!self.enableSGFarmMultiScene) return;
     if (!self.enableAutoFarmTasks || !scene.length) return;
     PSDJsBridge *bridge = self.farmBridge;
     if (!bridge) return;
@@ -9235,6 +9245,7 @@ static NSString *randomWua(void) {
 
 // 3. 一键施肥 5 次 + 回退
 -(void)spreadManureBatch:(NSString *)scene batchCount:(NSInteger)count {
+    if (!self.enableSGFarmBatchManure) return;
     if (!self.enableAutoFarmTasks || !scene.length) return;
     PSDJsBridge *bridge = self.farmBridge;
     if (!bridge) return;
@@ -9250,6 +9261,7 @@ static NSString *randomWua(void) {
 
 // 4. 助农活动（证书 + 刮卡）
 -(void)supportAgriDrawAndClaim {
+    if (!self.enableSGAgriDraw) return;
     if (!self.enableAutoFarmTasks) return;
     PSDJsBridge *bridge = self.farmBridge;
     if (!bridge) return;
@@ -9300,6 +9312,7 @@ static NSString *randomWua(void) {
 
 // 5. 七日礼包
 -(void)drawLottery {
+    if (!self.enableSGFarmLottery) return;
     if (!self.enableAutoFarmTasks) return;
     PSDJsBridge *bridge = self.farmBridge;
     if (!bridge) return;
@@ -9314,6 +9327,7 @@ static NSString *randomWua(void) {
 
 // 6. 每日肥料包
 -(void)extraInfoGet {
+    if (!self.enableSGFarmExtraInfo) return;
     if (!self.enableAutoFarmTasks) return;
     PSDJsBridge *bridge = self.farmBridge;
     if (!bridge) return;
@@ -9340,6 +9354,7 @@ static NSString *randomWua(void) {
 
 // 7. 农场抽抽乐
 -(void)orchardDrawListTask {
+    if (!self.enableSGFarmDrawGame) return;
     if (!self.enableAutoFarmTasks) return;
     PSDJsBridge *bridge = self.farmBridge;
     if (!bridge) return;
@@ -9366,6 +9381,7 @@ static NSString *randomWua(void) {
 
 // 8. 砸金蛋
 -(void)smashedGoldenEgg:(NSInteger)count {
+    if (!self.enableSGGoldenEgg) return;
     if (!self.enableAutoFarmTasks || count <= 0) return;
     PSDJsBridge *bridge = self.farmBridge;
     if (!bridge) return;
@@ -9389,6 +9405,7 @@ static NSString *randomWua(void) {
 
 // 13. 乐园限定活动
 -(void)queryOptionalPlay {
+    if (!self.enableSGOptionalPlay) return;
     if (!self.enableAutoFarmTasks) return;
     PSDJsBridge *bridge = self.farmBridge;
     if (!bridge) return;

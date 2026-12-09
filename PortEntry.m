@@ -1776,8 +1776,78 @@ static void installEarnEnergyCollector(id controller) {
     
     UIButton *patrolNew = [self settingsButtonWithTitle:@"新版保护地（大富翁）" detail:@"手动进入保护地后自动完成更多巡护步数任务" icon:@"dice.fill" action:nil];
     UISwitch *patrolNewSwitch = [[UISwitch alloc] init]; patrolNewSwitch.on = AntForestManager.sharedInstance.enableAutoPatrolNew; patrolNewSwitch.translatesAutoresizingMaskIntoConstraints = NO; [patrolNewSwitch addTarget:self action:@selector(toggleAutoPatrolNew:) forControlEvents:UIControlEventValueChanged]; [patrolNew addSubview:patrolNewSwitch];
+
+    // ===== Sesame-GR 移植功能分组 =====
+    UILabel *sgHeader = [[UILabel alloc] init]; sgHeader.text = @"Sesame-GR 移植功能"; sgHeader.font = [UIFont systemFontOfSize:18 weight:UIFontWeightBold]; sgHeader.textColor = [UIColor colorWithRed:0.07 green:0.31 blue:0.18 alpha:1.0]; sgHeader.translatesAutoresizingMaskIntoConstraints = NO;
+    UILabel *sgForestHeader = [[UILabel alloc] init]; sgForestHeader.text = @"蚂蚁森林"; sgForestHeader.font = [UIFont systemFontOfSize:14 weight:UIFontWeightSemibold]; sgForestHeader.textColor = UIColor.secondaryLabelColor; sgForestHeader.translatesAutoresizingMaskIntoConstraints = NO;
+    UIButton *sgBatchCollect = [self settingsButtonWithTitle:@"批量一键收取" detail:@"同一好友多个能量球一次 RPC 收取" icon:@"bolt.fill" action:nil];
+    UISwitch *sgBatchCollectSwitch = [[UISwitch alloc] init]; sgBatchCollectSwitch.on = NO; sgBatchCollectSwitch.translatesAutoresizingMaskIntoConstraints = NO; [sgBatchCollectSwitch addTarget:self action:@selector(toggleSGBatchCollect:) forControlEvents:UIControlEventValueChanged]; [sgBatchCollect addSubview:sgBatchCollectSwitch];
+    UIButton *sgMultiplierCard = [self settingsButtonWithTitle:@"翻倍卡智能规划" detail:@"查询道具列表规划最优使用路线" icon:@"chart.line.uptrend.xyaxis" action:nil];
+    UISwitch *sgMultiplierCardSwitch = [[UISwitch alloc] init]; sgMultiplierCardSwitch.on = NO; sgMultiplierCardSwitch.translatesAutoresizingMaskIntoConstraints = NO; [sgMultiplierCardSwitch addTarget:self action:@selector(toggleSGMultiplierCard:) forControlEvents:UIControlEventValueChanged]; [sgMultiplierCard addSubview:sgMultiplierCardSwitch];
+    UIButton *sgRobExpand = [self settingsButtonWithTitle:@"翻倍卡额外能量" detail:@"收取翻倍卡剩余额外能量" icon:@"plus.magnifycircle" action:nil];
+    UISwitch *sgRobExpandSwitch = [[UISwitch alloc] init]; sgRobExpandSwitch.on = NO; sgRobExpandSwitch.translatesAutoresizingMaskIntoConstraints = NO; [sgRobExpandSwitch addTarget:self action:@selector(toggleSGRobExpand:) forControlEvents:UIControlEventValueChanged]; [sgRobExpand addSubview:sgRobExpandSwitch];
+    UIButton *sgPkEnergy = [self settingsButtonWithTitle:@"PK榜能量收取" detail:@"查询PK好友能量并批量收取" icon:@"trophy.fill" action:nil];
+    UISwitch *sgPkEnergySwitch = [[UISwitch alloc] init]; sgPkEnergySwitch.on = NO; sgPkEnergySwitch.translatesAutoresizingMaskIntoConstraints = NO; [sgPkEnergySwitch addTarget:self action:@selector(toggleSGPkEnergy:) forControlEvents:UIControlEventValueChanged]; [sgPkEnergy addSubview:sgPkEnergySwitch];
+    UIButton *sgMedicalHealth = [self settingsButtonWithTitle:@"医疗健康能量" detail:@"循环生产并收取医疗健康能量" icon:@"heart.text.square.fill" action:nil];
+    UISwitch *sgMedicalHealthSwitch = [[UISwitch alloc] init]; sgMedicalHealthSwitch.on = NO; sgMedicalHealthSwitch.translatesAutoresizingMaskIntoConstraints = NO; [sgMedicalHealthSwitch addTarget:self action:@selector(toggleSGMedicalHealth:) forControlEvents:UIControlEventValueChanged]; [sgMedicalHealth addSubview:sgMedicalHealthSwitch];
+    UIButton *sgGreenRent = [self settingsButtonWithTitle:@"绿色租赁" detail:@"查询机会并生成绿色租赁能量" icon:@"leaf.fill" action:nil];
+    UISwitch *sgGreenRentSwitch = [[UISwitch alloc] init]; sgGreenRentSwitch.on = NO; sgGreenRentSwitch.translatesAutoresizingMaskIntoConstraints = NO; [sgGreenRentSwitch addTarget:self action:@selector(toggleSGGreenRent:) forControlEvents:UIControlEventValueChanged]; [sgGreenRent addSubview:sgGreenRentSwitch];
+    UIButton *sgGreenLife = [self settingsButtonWithTitle:@"森林集市" detail:@"查询活动并发送能量" icon:@"storefront.fill" action:nil];
+    UISwitch *sgGreenLifeSwitch = [[UISwitch alloc] init]; sgGreenLifeSwitch.on = NO; sgGreenLifeSwitch.translatesAutoresizingMaskIntoConstraints = NO; [sgGreenLifeSwitch addTarget:self action:@selector(toggleSGGreenLife:) forControlEvents:UIControlEventValueChanged]; [sgGreenLife addSubview:sgGreenLifeSwitch];
+    UIButton *sgReadForest = [self settingsButtonWithTitle:@"无纸阅读" detail:@"查询并完成无纸阅读任务" icon:@"doc.text.fill" action:nil];
+    UISwitch *sgReadForestSwitch = [[UISwitch alloc] init]; sgReadForestSwitch.on = NO; sgReadForestSwitch.translatesAutoresizingMaskIntoConstraints = NO; [sgReadForestSwitch addTarget:self action:@selector(toggleSGReadForest:) forControlEvents:UIControlEventValueChanged]; [sgReadForest addSubview:sgReadForestSwitch];
+    UIButton *sgEcoLife = [self settingsButtonWithTitle:@"绿色行动" detail:@"查询并执行绿色行动选项" icon:@"leaf.circle.fill" action:nil];
+    UISwitch *sgEcoLifeSwitch = [[UISwitch alloc] init]; sgEcoLifeSwitch.on = NO; sgEcoLifeSwitch.translatesAutoresizingMaskIntoConstraints = NO; [sgEcoLifeSwitch addTarget:self action:@selector(toggleSGEcoLife:) forControlEvents:UIControlEventValueChanged]; [sgEcoLife addSubview:sgEcoLifeSwitch];
+    UIButton *sgYouthPrivilege = [self settingsButtonWithTitle:@"青春特权" detail:@"查询并领取青春特权" icon:@"graduationcap.fill" action:nil];
+    UISwitch *sgYouthPrivilegeSwitch = [[UISwitch alloc] init]; sgYouthPrivilegeSwitch.on = NO; sgYouthPrivilegeSwitch.translatesAutoresizingMaskIntoConstraints = NO; [sgYouthPrivilegeSwitch addTarget:self action:@selector(toggleSGYouthPrivilege:) forControlEvents:UIControlEventValueChanged]; [sgYouthPrivilege addSubview:sgYouthPrivilegeSwitch];
+    UIButton *sgRetry = [self settingsButtonWithTitle:@"重试机制" detail:@"RPC 失败自动重试（最多3次）" icon:@"arrow.clockwise" action:nil];
+    UISwitch *sgRetrySwitch = [[UISwitch alloc] init]; sgRetrySwitch.on = NO; sgRetrySwitch.translatesAutoresizingMaskIntoConstraints = NO; [sgRetrySwitch addTarget:self action:@selector(toggleSGRetry:) forControlEvents:UIControlEventValueChanged]; [sgRetry addSubview:sgRetrySwitch];
+    UIButton *sgRateLimit = [self settingsButtonWithTitle:@"RPC限流" detail:@"控制各接口最小调用间隔" icon:@"gauge" action:nil];
+    UISwitch *sgRateLimitSwitch = [[UISwitch alloc] init]; sgRateLimitSwitch.on = NO; sgRateLimitSwitch.translatesAutoresizingMaskIntoConstraints = NO; [sgRateLimitSwitch addTarget:self action:@selector(toggleSGRateLimit:) forControlEvents:UIControlEventValueChanged]; [sgRateLimit addSubview:sgRateLimitSwitch];
+    UIButton *sgBatchScan = [self settingsButtonWithTitle:@"能量榜批量扫描" detail:@"批量填充好友可偷标记" icon:@"magnifyingglass.circle.fill" action:nil];
+    UISwitch *sgBatchScanSwitch = [[UISwitch alloc] init]; sgBatchScanSwitch.on = NO; sgBatchScanSwitch.translatesAutoresizingMaskIntoConstraints = NO; [sgBatchScanSwitch addTarget:self action:@selector(toggleSGBatchScan:) forControlEvents:UIControlEventValueChanged]; [sgBatchScan addSubview:sgBatchScanSwitch];
+    UIButton *sgTimeOffset = [self settingsButtonWithTitle:@"服务器时间差补偿" detail:@"滑动平均计算服务器时差" icon:@"clock.arrow.circlepath" action:nil];
+    UISwitch *sgTimeOffsetSwitch = [[UISwitch alloc] init]; sgTimeOffsetSwitch.on = NO; sgTimeOffsetSwitch.translatesAutoresizingMaskIntoConstraints = NO; [sgTimeOffsetSwitch addTarget:self action:@selector(toggleSGTimeOffset:) forControlEvents:UIControlEventValueChanged]; [sgTimeOffset addSubview:sgTimeOffsetSwitch];
+
+    UILabel *sgFarmHeader = [[UILabel alloc] init]; sgFarmHeader.text = @"芭芭农场"; sgFarmHeader.font = [UIFont systemFontOfSize:14 weight:UIFontWeightSemibold]; sgFarmHeader.textColor = UIColor.secondaryLabelColor; sgFarmHeader.translatesAutoresizingMaskIntoConstraints = NO;
+    UIButton *sgFarmMultiScene = [self settingsButtonWithTitle:@"多场景施肥" detail:@"切换主场景/余额宝场景" icon:@"arrow.triangle.2.circlepath" action:nil];
+    UISwitch *sgFarmMultiSceneSwitch = [[UISwitch alloc] init]; sgFarmMultiSceneSwitch.on = NO; sgFarmMultiSceneSwitch.translatesAutoresizingMaskIntoConstraints = NO; [sgFarmMultiSceneSwitch addTarget:self action:@selector(toggleSGFarmMultiScene:) forControlEvents:UIControlEventValueChanged]; [sgFarmMultiScene addSubview:sgFarmMultiSceneSwitch];
+    UIButton *sgFarmBatchManure = [self settingsButtonWithTitle:@"一键施肥5次" detail:@"批量施肥5次+设备指纹" icon:@"tractor" action:nil];
+    UISwitch *sgFarmBatchManureSwitch = [[UISwitch alloc] init]; sgFarmBatchManureSwitch.on = NO; sgFarmBatchManureSwitch.translatesAutoresizingMaskIntoConstraints = NO; [sgFarmBatchManureSwitch addTarget:self action:@selector(toggleSGFarmBatchManure:) forControlEvents:UIControlEventValueChanged]; [sgFarmBatchManure addSubview:sgFarmBatchManureSwitch];
+    UIButton *sgAgriDraw = [self settingsButtonWithTitle:@"助农活动" detail:@"证书领取+刮卡连刮5次" icon:@"hand.raised.fill" action:nil];
+    UISwitch *sgAgriDrawSwitch = [[UISwitch alloc] init]; sgAgriDrawSwitch.on = NO; sgAgriDrawSwitch.translatesAutoresizingMaskIntoConstraints = NO; [sgAgriDrawSwitch addTarget:self action:@selector(toggleSGAgriDraw:) forControlEvents:UIControlEventValueChanged]; [sgAgriDraw addSubview:sgAgriDrawSwitch];
+    UIButton *sgFarmLottery = [self settingsButtonWithTitle:@"七日礼包" detail:@"领取七日签到礼包" icon:@"gift.fill" action:nil];
+    UISwitch *sgFarmLotterySwitch = [[UISwitch alloc] init]; sgFarmLotterySwitch.on = NO; sgFarmLotterySwitch.translatesAutoresizingMaskIntoConstraints = NO; [sgFarmLotterySwitch addTarget:self action:@selector(toggleSGFarmLottery:) forControlEvents:UIControlEventValueChanged]; [sgFarmLottery addSubview:sgFarmLotterySwitch];
+    UIButton *sgFarmExtraInfo = [self settingsButtonWithTitle:@"每日肥料包" detail:@"领取每日肥料包" icon:@"leaf.fill" action:nil];
+    UISwitch *sgFarmExtraInfoSwitch = [[UISwitch alloc] init]; sgFarmExtraInfoSwitch.on = NO; sgFarmExtraInfoSwitch.translatesAutoresizingMaskIntoConstraints = NO; [sgFarmExtraInfoSwitch addTarget:self action:@selector(toggleSGFarmExtraInfo:) forControlEvents:UIControlEventValueChanged]; [sgFarmExtraInfo addSubview:sgFarmExtraInfoSwitch];
+    UIButton *sgFarmDrawGame = [self settingsButtonWithTitle:@"农场抽抽乐" detail:@"查询任务并抽奖" icon:@"slot.machine.fill" action:nil];
+    UISwitch *sgFarmDrawGameSwitch = [[UISwitch alloc] init]; sgFarmDrawGameSwitch.on = NO; sgFarmDrawGameSwitch.translatesAutoresizingMaskIntoConstraints = NO; [sgFarmDrawGameSwitch addTarget:self action:@selector(toggleSGFarmDrawGame:) forControlEvents:UIControlEventValueChanged]; [sgFarmDrawGame addSubview:sgFarmDrawGameSwitch];
+    UIButton *sgGoldenEgg = [self settingsButtonWithTitle:@"砸金蛋" detail:@"循环砸金蛋领奖" icon:@"egg.fill" action:nil];
+    UISwitch *sgGoldenEggSwitch = [[UISwitch alloc] init]; sgGoldenEggSwitch.on = NO; sgGoldenEggSwitch.translatesAutoresizingMaskIntoConstraints = NO; [sgGoldenEggSwitch addTarget:self action:@selector(toggleSGGoldenEgg:) forControlEvents:UIControlEventValueChanged]; [sgGoldenEgg addSubview:sgGoldenEggSwitch];
+    UIButton *sgOptionalPlay = [self settingsButtonWithTitle:@"乐园限定活动" detail:@"查询乐园限定活动并领奖" icon:@"star.fill" action:nil];
+    UISwitch *sgOptionalPlaySwitch = [[UISwitch alloc] init]; sgOptionalPlaySwitch.on = NO; sgOptionalPlaySwitch.translatesAutoresizingMaskIntoConstraints = NO; [sgOptionalPlaySwitch addTarget:self action:@selector(toggleSGOptionalPlay:) forControlEvents:UIControlEventValueChanged]; [sgOptionalPlay addSubview:sgOptionalPlaySwitch];
+
+    UILabel *sgManorHeader = [[UILabel alloc] init]; sgManorHeader.text = @"蚂蚁庄园"; sgManorHeader.font = [UIFont systemFontOfSize:14 weight:UIFontWeightSemibold]; sgManorHeader.textColor = UIColor.secondaryLabelColor; sgManorHeader.translatesAutoresizingMaskIntoConstraints = NO;
+    UIButton *sgManorSleep = [self settingsButtonWithTitle:@"小鸡睡觉" detail:@"22:00-06:00自动让小鸡睡觉" icon:@"moon.fill" action:nil];
+    UISwitch *sgManorSleepSwitch = [[UISwitch alloc] init]; sgManorSleepSwitch.on = NO; sgManorSleepSwitch.translatesAutoresizingMaskIntoConstraints = NO; [sgManorSleepSwitch addTarget:self action:@selector(toggleSGManorSleep:) forControlEvents:UIControlEventValueChanged]; [sgManorSleep addSubview:sgManorSleepSwitch];
+    UIButton *sgManorWakeUp = [self settingsButtonWithTitle:@"小鸡起床" detail:@"自动唤醒小鸡" icon:@"sun.max.fill" action:nil];
+    UISwitch *sgManorWakeUpSwitch = [[UISwitch alloc] init]; sgManorWakeUpSwitch.on = NO; sgManorWakeUpSwitch.translatesAutoresizingMaskIntoConstraints = NO; [sgManorWakeUpSwitch addTarget:self action:@selector(toggleSGManorWakeUp:) forControlEvents:UIControlEventValueChanged]; [sgManorWakeUp addSubview:sgManorWakeUpSwitch];
+    UIButton *sgManorRecall = [self settingsButtonWithTitle:@"召回小鸡" detail:@"从果园召回小鸡收获肥料" icon:@"arrow.triangle.2.circlepath" action:nil];
+    UISwitch *sgManorRecallSwitch = [[UISwitch alloc] init]; sgManorRecallSwitch.on = NO; sgManorRecallSwitch.translatesAutoresizingMaskIntoConstraints = NO; [sgManorRecallSwitch addTarget:self action:@selector(toggleSGManorRecall:) forControlEvents:UIControlEventValueChanged]; [sgManorRecall addSubview:sgManorRecallSwitch];
+    UIButton *sgManorSnack = [self settingsButtonWithTitle:@"厨房做面包" detail:@"按保留饲料做面包" icon:@"chef.hat.fill" action:nil];
+    UISwitch *sgManorSnackSwitch = [[UISwitch alloc] init]; sgManorSnackSwitch.on = NO; sgManorSnackSwitch.translatesAutoresizingMaskIntoConstraints = NO; [sgManorSnackSwitch addTarget:self action:@selector(toggleSGManorSnack:) forControlEvents:UIControlEventValueChanged]; [sgManorSnack addSubview:sgManorSnackSwitch];
+    UIButton *sgManorChef = [self settingsButtonWithTitle:@"小鸡大厨任务" detail:@"查询大厨任务并烹饪" icon:@"fork.knife" action:nil];
+    UISwitch *sgManorChefSwitch = [[UISwitch alloc] init]; sgManorChefSwitch.on = NO; sgManorChefSwitch.translatesAutoresizingMaskIntoConstraints = NO; [sgManorChefSwitch addTarget:self action:@selector(toggleSGManorChef:) forControlEvents:UIControlEventValueChanged]; [sgManorChef addSubview:sgManorChefSwitch];
+    UIButton *sgManorDiary = [self settingsButtonWithTitle:@"小鸡日记" detail:@"查询小鸡日记" icon:@"book.fill" action:nil];
+    UISwitch *sgManorDiarySwitch = [[UISwitch alloc] init]; sgManorDiarySwitch.on = NO; sgManorDiarySwitch.translatesAutoresizingMaskIntoConstraints = NO; [sgManorDiarySwitch addTarget:self action:@selector(toggleSGManorDiary:) forControlEvents:UIControlEventValueChanged]; [sgManorDiary addSubview:sgManorDiarySwitch];
+    UIButton *sgManorVideo = [self settingsButtonWithTitle:@"庄园小视频" detail:@"查询投递并触发小视频" icon:@"play.circle.fill" action:nil];
+    UISwitch *sgManorVideoSwitch = [[UISwitch alloc] init]; sgManorVideoSwitch.on = NO; sgManorVideoSwitch.translatesAutoresizingMaskIntoConstraints = NO; [sgManorVideoSwitch addTarget:self action:@selector(toggleSGManorVideo:) forControlEvents:UIControlEventValueChanged]; [sgManorVideo addSubview:sgManorVideoSwitch];
     
     [contentView addSubview:schedule]; [contentView addSubview:step]; [contentView addSubview:water]; [contentView addSubview:revive]; [contentView addSubview:earn]; [contentView addSubview:ocean]; [contentView addSubview:oceanTasks]; [contentView addSubview:reward]; [contentView addSubview:aiFish]; [contentView addSubview:dodoTasks]; [contentView addSubview:farmTasks]; [contentView addSubview:manorTasks]; [contentView addSubview:patrolNew];
+    [contentView addSubview:sgHeader]; [contentView addSubview:sgForestHeader];
+    [contentView addSubview:sgBatchCollect]; [contentView addSubview:sgMultiplierCard]; [contentView addSubview:sgRobExpand]; [contentView addSubview:sgPkEnergy]; [contentView addSubview:sgMedicalHealth]; [contentView addSubview:sgGreenRent]; [contentView addSubview:sgGreenLife]; [contentView addSubview:sgReadForest]; [contentView addSubview:sgEcoLife]; [contentView addSubview:sgYouthPrivilege]; [contentView addSubview:sgRetry]; [contentView addSubview:sgRateLimit]; [contentView addSubview:sgBatchScan]; [contentView addSubview:sgTimeOffset];
+    [contentView addSubview:sgFarmHeader]; [contentView addSubview:sgFarmMultiScene]; [contentView addSubview:sgFarmBatchManure]; [contentView addSubview:sgAgriDraw]; [contentView addSubview:sgFarmLottery]; [contentView addSubview:sgFarmExtraInfo]; [contentView addSubview:sgFarmDrawGame]; [contentView addSubview:sgGoldenEgg]; [contentView addSubview:sgOptionalPlay];
+    [contentView addSubview:sgManorHeader]; [contentView addSubview:sgManorSleep]; [contentView addSubview:sgManorWakeUp]; [contentView addSubview:sgManorRecall]; [contentView addSubview:sgManorSnack]; [contentView addSubview:sgManorChef]; [contentView addSubview:sgManorDiary]; [contentView addSubview:sgManorVideo];
     [NSLayoutConstraint activateConstraints:@[
         [contentView.topAnchor constraintEqualToAnchor:scrollView.contentLayoutGuide.topAnchor],
         [contentView.leadingAnchor constraintEqualToAnchor:scrollView.contentLayoutGuide.leadingAnchor],
@@ -1799,7 +1869,7 @@ static void installEarnEnergyCollector(id controller) {
         [manorTasks.topAnchor constraintEqualToAnchor:farmTasks.bottomAnchor constant:12], [manorTasks.leadingAnchor constraintEqualToAnchor:schedule.leadingAnchor], [manorTasks.trailingAnchor constraintEqualToAnchor:schedule.trailingAnchor], [manorTasks.heightAnchor constraintEqualToConstant:70],
         [patrolNew.topAnchor constraintEqualToAnchor:manorTasks.bottomAnchor constant:12], [patrolNew.leadingAnchor constraintEqualToAnchor:schedule.leadingAnchor], [patrolNew.trailingAnchor constraintEqualToAnchor:schedule.trailingAnchor], [patrolNew.heightAnchor constraintEqualToConstant:70],
         [patrolNew.bottomAnchor constraintEqualToAnchor:contentView.bottomAnchor constant:-24],
-        
+
         [reviveSwitch.trailingAnchor constraintEqualToAnchor:revive.trailingAnchor constant:-18], [reviveSwitch.centerYAnchor constraintEqualToAnchor:revive.centerYAnchor],
         [earnSwitch.trailingAnchor constraintEqualToAnchor:earn.trailingAnchor constant:-18], [earnSwitch.centerYAnchor constraintEqualToAnchor:earn.centerYAnchor],
         [oceanSwitch.trailingAnchor constraintEqualToAnchor:ocean.trailingAnchor constant:-18], [oceanSwitch.centerYAnchor constraintEqualToAnchor:ocean.centerYAnchor],
@@ -1810,6 +1880,74 @@ static void installEarnEnergyCollector(id controller) {
         [farmTasksSwitch.trailingAnchor constraintEqualToAnchor:farmTasks.trailingAnchor constant:-18], [farmTasksSwitch.centerYAnchor constraintEqualToAnchor:farmTasks.centerYAnchor],
         [manorTasksSwitch.trailingAnchor constraintEqualToAnchor:manorTasks.trailingAnchor constant:-18], [manorTasksSwitch.centerYAnchor constraintEqualToAnchor:manorTasks.centerYAnchor],
         [patrolNewSwitch.trailingAnchor constraintEqualToAnchor:patrolNew.trailingAnchor constant:-18], [patrolNewSwitch.centerYAnchor constraintEqualToAnchor:patrolNew.centerYAnchor],
+
+        // Sesame-GR 分组约束
+        [sgHeader.topAnchor constraintEqualToAnchor:patrolNew.bottomAnchor constant:20], [sgHeader.leadingAnchor constraintEqualToAnchor:contentView.leadingAnchor constant:16],
+        [sgForestHeader.topAnchor constraintEqualToAnchor:sgHeader.bottomAnchor constant:8], [sgForestHeader.leadingAnchor constraintEqualToAnchor:contentView.leadingAnchor constant:16],
+        [sgBatchCollect.topAnchor constraintEqualToAnchor:sgForestHeader.bottomAnchor constant:4], [sgBatchCollect.leadingAnchor constraintEqualToAnchor:contentView.leadingAnchor constant:16], [sgBatchCollect.trailingAnchor constraintEqualToAnchor:contentView.trailingAnchor constant:-16], [sgBatchCollect.heightAnchor constraintEqualToConstant:64],
+        [sgMultiplierCard.topAnchor constraintEqualToAnchor:sgBatchCollect.bottomAnchor constant:6], [sgMultiplierCard.leadingAnchor constraintEqualToAnchor:sgBatchCollect.leadingAnchor], [sgMultiplierCard.trailingAnchor constraintEqualToAnchor:sgBatchCollect.trailingAnchor], [sgMultiplierCard.heightAnchor constraintEqualToConstant:64],
+        [sgRobExpand.topAnchor constraintEqualToAnchor:sgMultiplierCard.bottomAnchor constant:6], [sgRobExpand.leadingAnchor constraintEqualToAnchor:sgBatchCollect.leadingAnchor], [sgRobExpand.trailingAnchor constraintEqualToAnchor:sgBatchCollect.trailingAnchor], [sgRobExpand.heightAnchor constraintEqualToConstant:64],
+        [sgPkEnergy.topAnchor constraintEqualToAnchor:sgRobExpand.bottomAnchor constant:6], [sgPkEnergy.leadingAnchor constraintEqualToAnchor:sgBatchCollect.leadingAnchor], [sgPkEnergy.trailingAnchor constraintEqualToAnchor:sgBatchCollect.trailingAnchor], [sgPkEnergy.heightAnchor constraintEqualToConstant:64],
+        [sgMedicalHealth.topAnchor constraintEqualToAnchor:sgPkEnergy.bottomAnchor constant:6], [sgMedicalHealth.leadingAnchor constraintEqualToAnchor:sgBatchCollect.leadingAnchor], [sgMedicalHealth.trailingAnchor constraintEqualToAnchor:sgBatchCollect.trailingAnchor], [sgMedicalHealth.heightAnchor constraintEqualToConstant:64],
+        [sgGreenRent.topAnchor constraintEqualToAnchor:sgMedicalHealth.bottomAnchor constant:6], [sgGreenRent.leadingAnchor constraintEqualToAnchor:sgBatchCollect.leadingAnchor], [sgGreenRent.trailingAnchor constraintEqualToAnchor:sgBatchCollect.trailingAnchor], [sgGreenRent.heightAnchor constraintEqualToConstant:64],
+        [sgGreenLife.topAnchor constraintEqualToAnchor:sgGreenRent.bottomAnchor constant:6], [sgGreenLife.leadingAnchor constraintEqualToAnchor:sgBatchCollect.leadingAnchor], [sgGreenLife.trailingAnchor constraintEqualToAnchor:sgBatchCollect.trailingAnchor], [sgGreenLife.heightAnchor constraintEqualToConstant:64],
+        [sgReadForest.topAnchor constraintEqualToAnchor:sgGreenLife.bottomAnchor constant:6], [sgReadForest.leadingAnchor constraintEqualToAnchor:sgBatchCollect.leadingAnchor], [sgReadForest.trailingAnchor constraintEqualToAnchor:sgBatchCollect.trailingAnchor], [sgReadForest.heightAnchor constraintEqualToConstant:64],
+        [sgEcoLife.topAnchor constraintEqualToAnchor:sgReadForest.bottomAnchor constant:6], [sgEcoLife.leadingAnchor constraintEqualToAnchor:sgBatchCollect.leadingAnchor], [sgEcoLife.trailingAnchor constraintEqualToAnchor:sgBatchCollect.trailingAnchor], [sgEcoLife.heightAnchor constraintEqualToConstant:64],
+        [sgYouthPrivilege.topAnchor constraintEqualToAnchor:sgEcoLife.bottomAnchor constant:6], [sgYouthPrivilege.leadingAnchor constraintEqualToAnchor:sgBatchCollect.leadingAnchor], [sgYouthPrivilege.trailingAnchor constraintEqualToAnchor:sgBatchCollect.trailingAnchor], [sgYouthPrivilege.heightAnchor constraintEqualToConstant:64],
+        [sgRetry.topAnchor constraintEqualToAnchor:sgYouthPrivilege.bottomAnchor constant:6], [sgRetry.leadingAnchor constraintEqualToAnchor:sgBatchCollect.leadingAnchor], [sgRetry.trailingAnchor constraintEqualToAnchor:sgBatchCollect.trailingAnchor], [sgRetry.heightAnchor constraintEqualToConstant:64],
+        [sgRateLimit.topAnchor constraintEqualToAnchor:sgRetry.bottomAnchor constant:6], [sgRateLimit.leadingAnchor constraintEqualToAnchor:sgBatchCollect.leadingAnchor], [sgRateLimit.trailingAnchor constraintEqualToAnchor:sgBatchCollect.trailingAnchor], [sgRateLimit.heightAnchor constraintEqualToConstant:64],
+        [sgBatchScan.topAnchor constraintEqualToAnchor:sgRateLimit.bottomAnchor constant:6], [sgBatchScan.leadingAnchor constraintEqualToAnchor:sgBatchCollect.leadingAnchor], [sgBatchScan.trailingAnchor constraintEqualToAnchor:sgBatchCollect.trailingAnchor], [sgBatchScan.heightAnchor constraintEqualToConstant:64],
+        [sgTimeOffset.topAnchor constraintEqualToAnchor:sgBatchScan.bottomAnchor constant:6], [sgTimeOffset.leadingAnchor constraintEqualToAnchor:sgBatchCollect.leadingAnchor], [sgTimeOffset.trailingAnchor constraintEqualToAnchor:sgBatchCollect.trailingAnchor], [sgTimeOffset.heightAnchor constraintEqualToConstant:64],
+
+        [sgFarmHeader.topAnchor constraintEqualToAnchor:sgTimeOffset.bottomAnchor constant:12], [sgFarmHeader.leadingAnchor constraintEqualToAnchor:contentView.leadingAnchor constant:16],
+        [sgFarmMultiScene.topAnchor constraintEqualToAnchor:sgFarmHeader.bottomAnchor constant:4], [sgFarmMultiScene.leadingAnchor constraintEqualToAnchor:contentView.leadingAnchor constant:16], [sgFarmMultiScene.trailingAnchor constraintEqualToAnchor:contentView.trailingAnchor constant:-16], [sgFarmMultiScene.heightAnchor constraintEqualToConstant:64],
+        [sgFarmBatchManure.topAnchor constraintEqualToAnchor:sgFarmMultiScene.bottomAnchor constant:6], [sgFarmBatchManure.leadingAnchor constraintEqualToAnchor:sgFarmMultiScene.leadingAnchor], [sgFarmBatchManure.trailingAnchor constraintEqualToAnchor:sgFarmMultiScene.trailingAnchor], [sgFarmBatchManure.heightAnchor constraintEqualToConstant:64],
+        [sgAgriDraw.topAnchor constraintEqualToAnchor:sgFarmBatchManure.bottomAnchor constant:6], [sgAgriDraw.leadingAnchor constraintEqualToAnchor:sgFarmMultiScene.leadingAnchor], [sgAgriDraw.trailingAnchor constraintEqualToAnchor:sgFarmMultiScene.trailingAnchor], [sgAgriDraw.heightAnchor constraintEqualToConstant:64],
+        [sgFarmLottery.topAnchor constraintEqualToAnchor:sgAgriDraw.bottomAnchor constant:6], [sgFarmLottery.leadingAnchor constraintEqualToAnchor:sgFarmMultiScene.leadingAnchor], [sgFarmLottery.trailingAnchor constraintEqualToAnchor:sgFarmMultiScene.trailingAnchor], [sgFarmLottery.heightAnchor constraintEqualToConstant:64],
+        [sgFarmExtraInfo.topAnchor constraintEqualToAnchor:sgFarmLottery.bottomAnchor constant:6], [sgFarmExtraInfo.leadingAnchor constraintEqualToAnchor:sgFarmMultiScene.leadingAnchor], [sgFarmExtraInfo.trailingAnchor constraintEqualToAnchor:sgFarmMultiScene.trailingAnchor], [sgFarmExtraInfo.heightAnchor constraintEqualToConstant:64],
+        [sgFarmDrawGame.topAnchor constraintEqualToAnchor:sgFarmExtraInfo.bottomAnchor constant:6], [sgFarmDrawGame.leadingAnchor constraintEqualToAnchor:sgFarmMultiScene.leadingAnchor], [sgFarmDrawGame.trailingAnchor constraintEqualToAnchor:sgFarmMultiScene.trailingAnchor], [sgFarmDrawGame.heightAnchor constraintEqualToConstant:64],
+        [sgGoldenEgg.topAnchor constraintEqualToAnchor:sgFarmDrawGame.bottomAnchor constant:6], [sgGoldenEgg.leadingAnchor constraintEqualToAnchor:sgFarmMultiScene.leadingAnchor], [sgGoldenEgg.trailingAnchor constraintEqualToAnchor:sgFarmMultiScene.trailingAnchor], [sgGoldenEgg.heightAnchor constraintEqualToConstant:64],
+        [sgOptionalPlay.topAnchor constraintEqualToAnchor:sgGoldenEgg.bottomAnchor constant:6], [sgOptionalPlay.leadingAnchor constraintEqualToAnchor:sgFarmMultiScene.leadingAnchor], [sgOptionalPlay.trailingAnchor constraintEqualToAnchor:sgFarmMultiScene.trailingAnchor], [sgOptionalPlay.heightAnchor constraintEqualToConstant:64],
+
+        [sgManorHeader.topAnchor constraintEqualToAnchor:sgOptionalPlay.bottomAnchor constant:12], [sgManorHeader.leadingAnchor constraintEqualToAnchor:contentView.leadingAnchor constant:16],
+        [sgManorSleep.topAnchor constraintEqualToAnchor:sgManorHeader.bottomAnchor constant:4], [sgManorSleep.leadingAnchor constraintEqualToAnchor:contentView.leadingAnchor constant:16], [sgManorSleep.trailingAnchor constraintEqualToAnchor:contentView.trailingAnchor constant:-16], [sgManorSleep.heightAnchor constraintEqualToConstant:64],
+        [sgManorWakeUp.topAnchor constraintEqualToAnchor:sgManorSleep.bottomAnchor constant:6], [sgManorWakeUp.leadingAnchor constraintEqualToAnchor:sgManorSleep.leadingAnchor], [sgManorWakeUp.trailingAnchor constraintEqualToAnchor:sgManorSleep.trailingAnchor], [sgManorWakeUp.heightAnchor constraintEqualToConstant:64],
+        [sgManorRecall.topAnchor constraintEqualToAnchor:sgManorWakeUp.bottomAnchor constant:6], [sgManorRecall.leadingAnchor constraintEqualToAnchor:sgManorSleep.leadingAnchor], [sgManorRecall.trailingAnchor constraintEqualToAnchor:sgManorSleep.trailingAnchor], [sgManorRecall.heightAnchor constraintEqualToConstant:64],
+        [sgManorSnack.topAnchor constraintEqualToAnchor:sgManorRecall.bottomAnchor constant:6], [sgManorSnack.leadingAnchor constraintEqualToAnchor:sgManorSleep.leadingAnchor], [sgManorSnack.trailingAnchor constraintEqualToAnchor:sgManorSleep.trailingAnchor], [sgManorSnack.heightAnchor constraintEqualToConstant:64],
+        [sgManorChef.topAnchor constraintEqualToAnchor:sgManorSnack.bottomAnchor constant:6], [sgManorChef.leadingAnchor constraintEqualToAnchor:sgManorSleep.leadingAnchor], [sgManorChef.trailingAnchor constraintEqualToAnchor:sgManorSleep.trailingAnchor], [sgManorChef.heightAnchor constraintEqualToConstant:64],
+        [sgManorDiary.topAnchor constraintEqualToAnchor:sgManorChef.bottomAnchor constant:6], [sgManorDiary.leadingAnchor constraintEqualToAnchor:sgManorSleep.leadingAnchor], [sgManorDiary.trailingAnchor constraintEqualToAnchor:sgManorSleep.trailingAnchor], [sgManorDiary.heightAnchor constraintEqualToConstant:64],
+        [sgManorVideo.topAnchor constraintEqualToAnchor:sgManorDiary.bottomAnchor constant:6], [sgManorVideo.leadingAnchor constraintEqualToAnchor:sgManorSleep.leadingAnchor], [sgManorVideo.trailingAnchor constraintEqualToAnchor:sgManorSleep.trailingAnchor], [sgManorVideo.heightAnchor constraintEqualToConstant:64],
+        [sgManorVideo.bottomAnchor constraintEqualToAnchor:contentView.bottomAnchor constant:-24],
+
+        [sgBatchCollectSwitch.trailingAnchor constraintEqualToAnchor:sgBatchCollect.trailingAnchor constant:-18], [sgBatchCollectSwitch.centerYAnchor constraintEqualToAnchor:sgBatchCollect.centerYAnchor],
+        [sgMultiplierCardSwitch.trailingAnchor constraintEqualToAnchor:sgMultiplierCard.trailingAnchor constant:-18], [sgMultiplierCardSwitch.centerYAnchor constraintEqualToAnchor:sgMultiplierCard.centerYAnchor],
+        [sgRobExpandSwitch.trailingAnchor constraintEqualToAnchor:sgRobExpand.trailingAnchor constant:-18], [sgRobExpandSwitch.centerYAnchor constraintEqualToAnchor:sgRobExpand.centerYAnchor],
+        [sgPkEnergySwitch.trailingAnchor constraintEqualToAnchor:sgPkEnergy.trailingAnchor constant:-18], [sgPkEnergySwitch.centerYAnchor constraintEqualToAnchor:sgPkEnergy.centerYAnchor],
+        [sgMedicalHealthSwitch.trailingAnchor constraintEqualToAnchor:sgMedicalHealth.trailingAnchor constant:-18], [sgMedicalHealthSwitch.centerYAnchor constraintEqualToAnchor:sgMedicalHealth.centerYAnchor],
+        [sgGreenRentSwitch.trailingAnchor constraintEqualToAnchor:sgGreenRent.trailingAnchor constant:-18], [sgGreenRentSwitch.centerYAnchor constraintEqualToAnchor:sgGreenRent.centerYAnchor],
+        [sgGreenLifeSwitch.trailingAnchor constraintEqualToAnchor:sgGreenLife.trailingAnchor constant:-18], [sgGreenLifeSwitch.centerYAnchor constraintEqualToAnchor:sgGreenLife.centerYAnchor],
+        [sgReadForestSwitch.trailingAnchor constraintEqualToAnchor:sgReadForest.trailingAnchor constant:-18], [sgReadForestSwitch.centerYAnchor constraintEqualToAnchor:sgReadForest.centerYAnchor],
+        [sgEcoLifeSwitch.trailingAnchor constraintEqualToAnchor:sgEcoLife.trailingAnchor constant:-18], [sgEcoLifeSwitch.centerYAnchor constraintEqualToAnchor:sgEcoLife.centerYAnchor],
+        [sgYouthPrivilegeSwitch.trailingAnchor constraintEqualToAnchor:sgYouthPrivilege.trailingAnchor constant:-18], [sgYouthPrivilegeSwitch.centerYAnchor constraintEqualToAnchor:sgYouthPrivilege.centerYAnchor],
+        [sgRetrySwitch.trailingAnchor constraintEqualToAnchor:sgRetry.trailingAnchor constant:-18], [sgRetrySwitch.centerYAnchor constraintEqualToAnchor:sgRetry.centerYAnchor],
+        [sgRateLimitSwitch.trailingAnchor constraintEqualToAnchor:sgRateLimit.trailingAnchor constant:-18], [sgRateLimitSwitch.centerYAnchor constraintEqualToAnchor:sgRateLimit.centerYAnchor],
+        [sgBatchScanSwitch.trailingAnchor constraintEqualToAnchor:sgBatchScan.trailingAnchor constant:-18], [sgBatchScanSwitch.centerYAnchor constraintEqualToAnchor:sgBatchScan.centerYAnchor],
+        [sgTimeOffsetSwitch.trailingAnchor constraintEqualToAnchor:sgTimeOffset.trailingAnchor constant:-18], [sgTimeOffsetSwitch.centerYAnchor constraintEqualToAnchor:sgTimeOffset.centerYAnchor],
+        [sgFarmMultiSceneSwitch.trailingAnchor constraintEqualToAnchor:sgFarmMultiScene.trailingAnchor constant:-18], [sgFarmMultiSceneSwitch.centerYAnchor constraintEqualToAnchor:sgFarmMultiScene.centerYAnchor],
+        [sgFarmBatchManureSwitch.trailingAnchor constraintEqualToAnchor:sgFarmBatchManure.trailingAnchor constant:-18], [sgFarmBatchManureSwitch.centerYAnchor constraintEqualToAnchor:sgFarmBatchManure.centerYAnchor],
+        [sgAgriDrawSwitch.trailingAnchor constraintEqualToAnchor:sgAgriDraw.trailingAnchor constant:-18], [sgAgriDrawSwitch.centerYAnchor constraintEqualToAnchor:sgAgriDraw.centerYAnchor],
+        [sgFarmLotterySwitch.trailingAnchor constraintEqualToAnchor:sgFarmLottery.trailingAnchor constant:-18], [sgFarmLotterySwitch.centerYAnchor constraintEqualToAnchor:sgFarmLottery.centerYAnchor],
+        [sgFarmExtraInfoSwitch.trailingAnchor constraintEqualToAnchor:sgFarmExtraInfo.trailingAnchor constant:-18], [sgFarmExtraInfoSwitch.centerYAnchor constraintEqualToAnchor:sgFarmExtraInfo.centerYAnchor],
+        [sgFarmDrawGameSwitch.trailingAnchor constraintEqualToAnchor:sgFarmDrawGame.trailingAnchor constant:-18], [sgFarmDrawGameSwitch.centerYAnchor constraintEqualToAnchor:sgFarmDrawGame.centerYAnchor],
+        [sgGoldenEggSwitch.trailingAnchor constraintEqualToAnchor:sgGoldenEgg.trailingAnchor constant:-18], [sgGoldenEggSwitch.centerYAnchor constraintEqualToAnchor:sgGoldenEgg.centerYAnchor],
+        [sgOptionalPlaySwitch.trailingAnchor constraintEqualToAnchor:sgOptionalPlay.trailingAnchor constant:-18], [sgOptionalPlaySwitch.centerYAnchor constraintEqualToAnchor:sgOptionalPlay.centerYAnchor],
+        [sgManorSleepSwitch.trailingAnchor constraintEqualToAnchor:sgManorSleep.trailingAnchor constant:-18], [sgManorSleepSwitch.centerYAnchor constraintEqualToAnchor:sgManorSleep.centerYAnchor],
+        [sgManorWakeUpSwitch.trailingAnchor constraintEqualToAnchor:sgManorWakeUp.trailingAnchor constant:-18], [sgManorWakeUpSwitch.centerYAnchor constraintEqualToAnchor:sgManorWakeUp.centerYAnchor],
+        [sgManorRecallSwitch.trailingAnchor constraintEqualToAnchor:sgManorRecall.trailingAnchor constant:-18], [sgManorRecallSwitch.centerYAnchor constraintEqualToAnchor:sgManorRecall.centerYAnchor],
+        [sgManorSnackSwitch.trailingAnchor constraintEqualToAnchor:sgManorSnack.trailingAnchor constant:-18], [sgManorSnackSwitch.centerYAnchor constraintEqualToAnchor:sgManorSnack.centerYAnchor],
+        [sgManorChefSwitch.trailingAnchor constraintEqualToAnchor:sgManorChef.trailingAnchor constant:-18], [sgManorChefSwitch.centerYAnchor constraintEqualToAnchor:sgManorChef.centerYAnchor],
+        [sgManorDiarySwitch.trailingAnchor constraintEqualToAnchor:sgManorDiary.trailingAnchor constant:-18], [sgManorDiarySwitch.centerYAnchor constraintEqualToAnchor:sgManorDiary.centerYAnchor],
+        [sgManorVideoSwitch.trailingAnchor constraintEqualToAnchor:sgManorVideo.trailingAnchor constant:-18], [sgManorVideoSwitch.centerYAnchor constraintEqualToAnchor:sgManorVideo.centerYAnchor],
     ]];
 }
 
@@ -1887,6 +2025,36 @@ static void installEarnEnergyCollector(id controller) {
 - (void)toggleAutoFarmTasks:(UISwitch *)sender { AntForestManager.sharedInstance.enableAutoFarmTasks = sender.on; [NSUserDefaults.standardUserDefaults setBool:sender.on forKey:@"enableAutoFarmTasks"]; [AntForestManager.sharedInstance recordStage:[NSString stringWithFormat:@"芭芭农场 · 做任务集肥料已%@", sender.on ? @"开启" : @"关闭"]]; }
 - (void)toggleAutoManor:(UISwitch *)sender { AntForestManager.sharedInstance.enableAutoManor = sender.on; [NSUserDefaults.standardUserDefaults setBool:sender.on forKey:@"enableAutoManor"]; [AntForestManager.sharedInstance recordStage:[NSString stringWithFormat:@"蚂蚁庄园 · 功能已%@", sender.on ? @"开启" : @"关闭"]]; }
 - (void)toggleAutoPatrolNew:(UISwitch *)sender { AntForestManager.sharedInstance.enableAutoPatrolNew = sender.on; [NSUserDefaults.standardUserDefaults setBool:sender.on forKey:@"enableAutoPatrolNew"]; [AntForestManager.sharedInstance recordStage:[NSString stringWithFormat:@"新版保护地（大富翁） · 功能已%@", sender.on ? @"开启" : @"关闭"]]; }
+// ===== Sesame-GR 移植功能开关 =====
+- (void)toggleSGBatchCollect:(UISwitch *)sender { AntForestManager.sharedInstance.enableSGBatchCollect = sender.on; [NSUserDefaults.standardUserDefaults setBool:sender.on forKey:@"enableSGBatchCollect"]; [AntForestManager.sharedInstance recordStage:[NSString stringWithFormat:@"批量一键收取已%@", sender.on ? @"开启" : @"关闭"]]; }
+- (void)toggleSGMultiplierCard:(UISwitch *)sender { AntForestManager.sharedInstance.enableSGMultiplierCard = sender.on; [NSUserDefaults.standardUserDefaults setBool:sender.on forKey:@"enableSGMultiplierCard"]; [AntForestManager.sharedInstance recordStage:[NSString stringWithFormat:@"翻倍卡智能规划已%@", sender.on ? @"开启" : @"关闭"]]; }
+- (void)toggleSGRobExpand:(UISwitch *)sender { AntForestManager.sharedInstance.enableSGRobExpand = sender.on; [NSUserDefaults.standardUserDefaults setBool:sender.on forKey:@"enableSGRobExpand"]; [AntForestManager.sharedInstance recordStage:[NSString stringWithFormat:@"翻倍卡额外能量已%@", sender.on ? @"开启" : @"关闭"]]; }
+- (void)toggleSGPkEnergy:(UISwitch *)sender { AntForestManager.sharedInstance.enableSGPkEnergy = sender.on; [NSUserDefaults.standardUserDefaults setBool:sender.on forKey:@"enableSGPkEnergy"]; [AntForestManager.sharedInstance recordStage:[NSString stringWithFormat:@"PK榜能量收取已%@", sender.on ? @"开启" : @"关闭"]]; }
+- (void)toggleSGMedicalHealth:(UISwitch *)sender { AntForestManager.sharedInstance.enableSGMedicalHealth = sender.on; [NSUserDefaults.standardUserDefaults setBool:sender.on forKey:@"enableSGMedicalHealth"]; [AntForestManager.sharedInstance recordStage:[NSString stringWithFormat:@"医疗健康能量已%@", sender.on ? @"开启" : @"关闭"]]; }
+- (void)toggleSGGreenRent:(UISwitch *)sender { AntForestManager.sharedInstance.enableSGGreenRent = sender.on; [NSUserDefaults.standardUserDefaults setBool:sender.on forKey:@"enableSGGreenRent"]; [AntForestManager.sharedInstance recordStage:[NSString stringWithFormat:@"绿色租赁已%@", sender.on ? @"开启" : @"关闭"]]; }
+- (void)toggleSGGreenLife:(UISwitch *)sender { AntForestManager.sharedInstance.enableSGGreenLife = sender.on; [NSUserDefaults.standardUserDefaults setBool:sender.on forKey:@"enableSGGreenLife"]; [AntForestManager.sharedInstance recordStage:[NSString stringWithFormat:@"森林集市已%@", sender.on ? @"开启" : @"关闭"]]; }
+- (void)toggleSGReadForest:(UISwitch *)sender { AntForestManager.sharedInstance.enableSGReadForest = sender.on; [NSUserDefaults.standardUserDefaults setBool:sender.on forKey:@"enableSGReadForest"]; [AntForestManager.sharedInstance recordStage:[NSString stringWithFormat:@"无纸阅读已%@", sender.on ? @"开启" : @"关闭"]]; }
+- (void)toggleSGEcoLife:(UISwitch *)sender { AntForestManager.sharedInstance.enableSGEcoLife = sender.on; [NSUserDefaults.standardUserDefaults setBool:sender.on forKey:@"enableSGEcoLife"]; [AntForestManager.sharedInstance recordStage:[NSString stringWithFormat:@"绿色行动已%@", sender.on ? @"开启" : @"关闭"]]; }
+- (void)toggleSGYouthPrivilege:(UISwitch *)sender { AntForestManager.sharedInstance.enableSGYouthPrivilege = sender.on; [NSUserDefaults.standardUserDefaults setBool:sender.on forKey:@"enableSGYouthPrivilege"]; [AntForestManager.sharedInstance recordStage:[NSString stringWithFormat:@"青春特权已%@", sender.on ? @"开启" : @"关闭"]]; }
+- (void)toggleSGRetry:(UISwitch *)sender { AntForestManager.sharedInstance.enableSGRetry = sender.on; [NSUserDefaults.standardUserDefaults setBool:sender.on forKey:@"enableSGRetry"]; [AntForestManager.sharedInstance recordStage:[NSString stringWithFormat:@"重试机制已%@", sender.on ? @"开启" : @"关闭"]]; }
+- (void)toggleSGRateLimit:(UISwitch *)sender { AntForestManager.sharedInstance.enableSGRateLimit = sender.on; [NSUserDefaults.standardUserDefaults setBool:sender.on forKey:@"enableSGRateLimit"]; [AntForestManager.sharedInstance recordStage:[NSString stringWithFormat:@"RPC限流已%@", sender.on ? @"开启" : @"关闭"]]; }
+- (void)toggleSGBatchScan:(UISwitch *)sender { AntForestManager.sharedInstance.enableSGBatchScan = sender.on; [NSUserDefaults.standardUserDefaults setBool:sender.on forKey:@"enableSGBatchScan"]; [AntForestManager.sharedInstance recordStage:[NSString stringWithFormat:@"能量榜批量扫描已%@", sender.on ? @"开启" : @"关闭"]]; }
+- (void)toggleSGTimeOffset:(UISwitch *)sender { AntForestManager.sharedInstance.enableSGTimeOffset = sender.on; [NSUserDefaults.standardUserDefaults setBool:sender.on forKey:@"enableSGTimeOffset"]; [AntForestManager.sharedInstance recordStage:[NSString stringWithFormat:@"服务器时间差补偿已%@", sender.on ? @"开启" : @"关闭"]]; }
+- (void)toggleSGFarmMultiScene:(UISwitch *)sender { AntForestManager.sharedInstance.enableSGFarmMultiScene = sender.on; [NSUserDefaults.standardUserDefaults setBool:sender.on forKey:@"enableSGFarmMultiScene"]; [AntForestManager.sharedInstance recordStage:[NSString stringWithFormat:@"多场景施肥已%@", sender.on ? @"开启" : @"关闭"]]; }
+- (void)toggleSGFarmBatchManure:(UISwitch *)sender { AntForestManager.sharedInstance.enableSGFarmBatchManure = sender.on; [NSUserDefaults.standardUserDefaults setBool:sender.on forKey:@"enableSGFarmBatchManure"]; [AntForestManager.sharedInstance recordStage:[NSString stringWithFormat:@"一键施肥5次已%@", sender.on ? @"开启" : @"关闭"]]; }
+- (void)toggleSGAgriDraw:(UISwitch *)sender { AntForestManager.sharedInstance.enableSGAgriDraw = sender.on; [NSUserDefaults.standardUserDefaults setBool:sender.on forKey:@"enableSGAgriDraw"]; [AntForestManager.sharedInstance recordStage:[NSString stringWithFormat:@"助农活动已%@", sender.on ? @"开启" : @"关闭"]]; }
+- (void)toggleSGFarmLottery:(UISwitch *)sender { AntForestManager.sharedInstance.enableSGFarmLottery = sender.on; [NSUserDefaults.standardUserDefaults setBool:sender.on forKey:@"enableSGFarmLottery"]; [AntForestManager.sharedInstance recordStage:[NSString stringWithFormat:@"七日礼包已%@", sender.on ? @"开启" : @"关闭"]]; }
+- (void)toggleSGFarmExtraInfo:(UISwitch *)sender { AntForestManager.sharedInstance.enableSGFarmExtraInfo = sender.on; [NSUserDefaults.standardUserDefaults setBool:sender.on forKey:@"enableSGFarmExtraInfo"]; [AntForestManager.sharedInstance recordStage:[NSString stringWithFormat:@"每日肥料包已%@", sender.on ? @"开启" : @"关闭"]]; }
+- (void)toggleSGFarmDrawGame:(UISwitch *)sender { AntForestManager.sharedInstance.enableSGFarmDrawGame = sender.on; [NSUserDefaults.standardUserDefaults setBool:sender.on forKey:@"enableSGFarmDrawGame"]; [AntForestManager.sharedInstance recordStage:[NSString stringWithFormat:@"农场抽抽乐已%@", sender.on ? @"开启" : @"关闭"]]; }
+- (void)toggleSGGoldenEgg:(UISwitch *)sender { AntForestManager.sharedInstance.enableSGGoldenEgg = sender.on; [NSUserDefaults.standardUserDefaults setBool:sender.on forKey:@"enableSGGoldenEgg"]; [AntForestManager.sharedInstance recordStage:[NSString stringWithFormat:@"砸金蛋已%@", sender.on ? @"开启" : @"关闭"]]; }
+- (void)toggleSGOptionalPlay:(UISwitch *)sender { AntForestManager.sharedInstance.enableSGOptionalPlay = sender.on; [NSUserDefaults.standardUserDefaults setBool:sender.on forKey:@"enableSGOptionalPlay"]; [AntForestManager.sharedInstance recordStage:[NSString stringWithFormat:@"乐园限定活动已%@", sender.on ? @"开启" : @"关闭"]]; }
+- (void)toggleSGManorSleep:(UISwitch *)sender { AntForestManager.sharedInstance.enableSGManorSleep = sender.on; [NSUserDefaults.standardUserDefaults setBool:sender.on forKey:@"enableSGManorSleep"]; [AntForestManager.sharedInstance recordStage:[NSString stringWithFormat:@"小鸡睡觉已%@", sender.on ? @"开启" : @"关闭"]]; }
+- (void)toggleSGManorWakeUp:(UISwitch *)sender { AntForestManager.sharedInstance.enableSGManorWakeUp = sender.on; [NSUserDefaults.standardUserDefaults setBool:sender.on forKey:@"enableSGManorWakeUp"]; [AntForestManager.sharedInstance recordStage:[NSString stringWithFormat:@"小鸡起床已%@", sender.on ? @"开启" : @"关闭"]]; }
+- (void)toggleSGManorRecall:(UISwitch *)sender { AntForestManager.sharedInstance.enableSGManorRecall = sender.on; [NSUserDefaults.standardUserDefaults setBool:sender.on forKey:@"enableSGManorRecall"]; [AntForestManager.sharedInstance recordStage:[NSString stringWithFormat:@"召回小鸡已%@", sender.on ? @"开启" : @"关闭"]]; }
+- (void)toggleSGManorSnack:(UISwitch *)sender { AntForestManager.sharedInstance.enableSGManorSnack = sender.on; [NSUserDefaults.standardUserDefaults setBool:sender.on forKey:@"enableSGManorSnack"]; [AntForestManager.sharedInstance recordStage:[NSString stringWithFormat:@"厨房做面包已%@", sender.on ? @"开启" : @"关闭"]]; }
+- (void)toggleSGManorChef:(UISwitch *)sender { AntForestManager.sharedInstance.enableSGManorChef = sender.on; [NSUserDefaults.standardUserDefaults setBool:sender.on forKey:@"enableSGManorChef"]; [AntForestManager.sharedInstance recordStage:[NSString stringWithFormat:@"小鸡大厨任务已%@", sender.on ? @"开启" : @"关闭"]]; }
+- (void)toggleSGManorDiary:(UISwitch *)sender { AntForestManager.sharedInstance.enableSGManorDiary = sender.on; [NSUserDefaults.standardUserDefaults setBool:sender.on forKey:@"enableSGManorDiary"]; [AntForestManager.sharedInstance recordStage:[NSString stringWithFormat:@"小鸡日记已%@", sender.on ? @"开启" : @"关闭"]]; }
+- (void)toggleSGManorVideo:(UISwitch *)sender { AntForestManager.sharedInstance.enableSGManorVideo = sender.on; [NSUserDefaults.standardUserDefaults setBool:sender.on forKey:@"enableSGManorVideo"]; [AntForestManager.sharedInstance recordStage:[NSString stringWithFormat:@"庄园小视频已%@", sender.on ? @"开启" : @"关闭"]]; }
 - (void)close { [self dismissViewControllerAnimated:YES completion:nil]; }
 
 @end
@@ -2068,11 +2236,11 @@ static void installEarnEnergyCollector(id controller) {
     [self.view addSubview:grabber];
     UILabel *versionLabel = [[UILabel alloc] init];
 #if ENABLE_RAIN_CANVAS_PROBE
-    versionLabel.text = @"当前版本：v3.2.10 能量雨画布探针版";
+    versionLabel.text = @"当前版本：v3.2.11 能量雨画布探针版";
 #elif ENABLE_PROBE_LOGS
-    versionLabel.text = @"当前版本：v3.2.10 能量雨探针版";
+    versionLabel.text = @"当前版本：v3.2.11 能量雨探针版";
 #else
-    versionLabel.text = @"当前版本：v3.2.10 正式版";
+    versionLabel.text = @"当前版本：v3.2.11 正式版";
 #endif
     versionLabel.font = [UIFont systemFontOfSize:11 weight:UIFontWeightRegular];
     versionLabel.textColor = [UIColor systemGray2Color];
@@ -2644,6 +2812,36 @@ static void initializeManager(void) {
     manager.enableAutoManor = [defaults objectForKey:@"enableAutoManor"] ? [defaults boolForKey:@"enableAutoManor"] : YES;
     manager.enableAutoPatrol = NO;
     manager.enableAutoPatrolNew = [defaults objectForKey:@"enableAutoPatrolNew"] ? [defaults boolForKey:@"enableAutoPatrolNew"] : YES;
+    // Sesame-GR 移植功能开关（默认关闭）
+    manager.enableSGBatchCollect = [defaults boolForKey:@"enableSGBatchCollect"];
+    manager.enableSGMultiplierCard = [defaults boolForKey:@"enableSGMultiplierCard"];
+    manager.enableSGRobExpand = [defaults boolForKey:@"enableSGRobExpand"];
+    manager.enableSGPkEnergy = [defaults boolForKey:@"enableSGPkEnergy"];
+    manager.enableSGMedicalHealth = [defaults boolForKey:@"enableSGMedicalHealth"];
+    manager.enableSGGreenRent = [defaults boolForKey:@"enableSGGreenRent"];
+    manager.enableSGGreenLife = [defaults boolForKey:@"enableSGGreenLife"];
+    manager.enableSGReadForest = [defaults boolForKey:@"enableSGReadForest"];
+    manager.enableSGEcoLife = [defaults boolForKey:@"enableSGEcoLife"];
+    manager.enableSGYouthPrivilege = [defaults boolForKey:@"enableSGYouthPrivilege"];
+    manager.enableSGRetry = [defaults boolForKey:@"enableSGRetry"];
+    manager.enableSGRateLimit = [defaults boolForKey:@"enableSGRateLimit"];
+    manager.enableSGBatchScan = [defaults boolForKey:@"enableSGBatchScan"];
+    manager.enableSGTimeOffset = [defaults boolForKey:@"enableSGTimeOffset"];
+    manager.enableSGFarmMultiScene = [defaults boolForKey:@"enableSGFarmMultiScene"];
+    manager.enableSGFarmBatchManure = [defaults boolForKey:@"enableSGFarmBatchManure"];
+    manager.enableSGAgriDraw = [defaults boolForKey:@"enableSGAgriDraw"];
+    manager.enableSGFarmLottery = [defaults boolForKey:@"enableSGFarmLottery"];
+    manager.enableSGFarmExtraInfo = [defaults boolForKey:@"enableSGFarmExtraInfo"];
+    manager.enableSGFarmDrawGame = [defaults boolForKey:@"enableSGFarmDrawGame"];
+    manager.enableSGGoldenEgg = [defaults boolForKey:@"enableSGGoldenEgg"];
+    manager.enableSGOptionalPlay = [defaults boolForKey:@"enableSGOptionalPlay"];
+    manager.enableSGManorSleep = [defaults boolForKey:@"enableSGManorSleep"];
+    manager.enableSGManorWakeUp = [defaults boolForKey:@"enableSGManorWakeUp"];
+    manager.enableSGManorRecall = [defaults boolForKey:@"enableSGManorRecall"];
+    manager.enableSGManorSnack = [defaults boolForKey:@"enableSGManorSnack"];
+    manager.enableSGManorChef = [defaults boolForKey:@"enableSGManorChef"];
+    manager.enableSGManorDiary = [defaults boolForKey:@"enableSGManorDiary"];
+    manager.enableSGManorVideo = [defaults boolForKey:@"enableSGManorVideo"];
     manager.enableBackgroundLoop = [defaults objectForKey:@"enableBackgroundLoop"] ? [defaults boolForKey:@"enableBackgroundLoop"] : YES;
     manager.enableScheduledCollect = [defaults boolForKey:@"enableScheduledCollect"];
     manager.scheduledTimes = [defaults arrayForKey:@"scheduledCollectTimes"] ?: @[];
