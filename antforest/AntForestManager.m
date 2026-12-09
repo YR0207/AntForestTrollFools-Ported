@@ -6403,6 +6403,133 @@ static NSInteger extractTaskBrowseSeconds(NSDictionary *baseInfo, NSDictionary *
      "}catch(e){}})();"];
 }
 
+// ===== 新增庄园功能（移植自 Sesame-GR） =====
+
+// 1. 小鸡睡觉
+- (void)manorSleep {
+    if (!self.enableAutoManor) return;
+    PSDJsBridge *bridge = (self.manorBridge && self.manorBridge != self.jsBridge) ? self.manorBridge : nil;
+    if (!bridge) return;
+    NSTimeInterval now = [[NSDate date] timeIntervalSince1970];
+    NSString *timeStamp = [NSString stringWithFormat:@"%ld", (long)(now * 1000)];
+    NSString *randNum = [AntForestManager getNumberRandom:15];
+    NSString *url = self.manorH5Url ?: @"https://66666674.h5app.alipay.com/www/index.html";
+    NSString *sleepArg = [NSString stringWithFormat:@"[{\"handlerName\":\"rpc\",\"data\":{\"operationType\":\"com.alipay.antfarm.sleep\",\"showError\":false,\"showLoading\":false,\"requestData\":[{\"farmId\":\"%@\",\"requestType\":\"NORMAL\",\"sceneCode\":\"ANTFARM\",\"source\":\"H5\",\"version\":\"1.8.2302070202.46\"}],\"getResponse\":true},\"callbackId\":\"rpc_%@.%@\"}]", self.lastManorFarmId ?: @"", timeStamp, randNum];
+    [bridge _doFlushMessageQueue:sleepArg url:url];
+    [self recordStage:@"蚂蚁庄园：小鸡睡觉"];
+}
+
+// 1. 小鸡起床
+- (void)manorWakeUp {
+    if (!self.enableAutoManor) return;
+    PSDJsBridge *bridge = (self.manorBridge && self.manorBridge != self.jsBridge) ? self.manorBridge : nil;
+    if (!bridge) return;
+    NSTimeInterval now = [[NSDate date] timeIntervalSince1970];
+    NSString *timeStamp = [NSString stringWithFormat:@"%ld", (long)(now * 1000)];
+    NSString *randNum = [AntForestManager getNumberRandom:15];
+    NSString *url = self.manorH5Url ?: @"https://66666674.h5app.alipay.com/www/index.html";
+    NSString *wakeArg = [NSString stringWithFormat:@"[{\"handlerName\":\"rpc\",\"data\":{\"operationType\":\"com.alipay.antfarm.wakeUp\",\"showError\":false,\"showLoading\":false,\"requestData\":[{\"farmId\":\"%@\",\"requestType\":\"NORMAL\",\"sceneCode\":\"ANTFARM\",\"source\":\"H5\",\"version\":\"1.8.2302070202.46\"}],\"getResponse\":true},\"callbackId\":\"rpc_%@.%@\"}]", self.lastManorFarmId ?: @"", timeStamp, randNum];
+    [bridge _doFlushMessageQueue:wakeArg url:url];
+    [self recordStage:@"蚂蚁庄园：小鸡起床"];
+}
+
+// 4. 召回小鸡（从果园召回）
+- (void)recallManorChicken {
+    if (!self.enableAutoManor) return;
+    PSDJsBridge *bridge = (self.manorBridge && self.manorBridge != self.jsBridge) ? self.manorBridge : nil;
+    if (!bridge) return;
+    NSTimeInterval now = [[NSDate date] timeIntervalSince1970];
+    NSString *timeStamp = [NSString stringWithFormat:@"%ld", (long)(now * 1000)];
+    NSString *randNum = [AntForestManager getNumberRandom:15];
+    NSString *url = self.manorH5Url ?: @"https://66666674.h5app.alipay.com/www/index.html";
+    NSString *recallArg = [NSString stringWithFormat:@"[{\"handlerName\":\"rpc\",\"data\":{\"operationType\":\"com.alipay.antfarm.recallAnimal\",\"showError\":false,\"showLoading\":false,\"requestData\":[{\"animalId\":\"%@\",\"farmId\":\"%@\",\"requestType\":\"NORMAL\",\"sceneCode\":\"ANTFARM\",\"source\":\"H5\",\"version\":\"1.8.2302070202.46\"}],\"getResponse\":true},\"callbackId\":\"rpc_%@.%@\"}]", self.lastManorAnimalId ?: @"", self.lastManorFarmId ?: @"", timeStamp, randNum];
+    [bridge _doFlushMessageQueue:recallArg url:url];
+    [self recordStage:@"蚂蚁庄园：召回小鸡"];
+}
+
+// 9. 小鸡厨房做面包
+- (void)makeManorSnack {
+    if (!self.enableAutoManor) return;
+    PSDJsBridge *bridge = (self.manorBridge && self.manorBridge != self.jsBridge) ? self.manorBridge : nil;
+    if (!bridge) return;
+    NSTimeInterval now = [[NSDate date] timeIntervalSince1970];
+    NSString *timeStamp = [NSString stringWithFormat:@"%ld", (long)(now * 1000)];
+    NSString *randNum = [AntForestManager getNumberRandom:15];
+    NSString *url = self.manorH5Url ?: @"https://66666674.h5app.alipay.com/www/index.html";
+    NSString *snackArg = [NSString stringWithFormat:@"[{\"handlerName\":\"rpc\",\"data\":{\"operationType\":\"com.alipay.antfarm.makeSnackByFeed\",\"showError\":false,\"showLoading\":false,\"requestData\":[{\"farmId\":\"%@\",\"requestType\":\"NORMAL\",\"sceneCode\":\"ANTFARM\",\"source\":\"H5\",\"version\":\"1.8.2302070202.46\"}],\"getResponse\":true},\"callbackId\":\"rpc_%@.%@\"}]", self.lastManorFarmId ?: @"", timeStamp, randNum];
+    [bridge _doFlushMessageQueue:snackArg url:url];
+    [self recordStage:@"蚂蚁庄园：厨房做面包"];
+}
+
+// 10. 查询小鸡大厨任务列表
+- (void)queryManorChickenChefTasks {
+    if (!self.enableAutoManor) return;
+    PSDJsBridge *bridge = (self.manorBridge && self.manorBridge != self.jsBridge) ? self.manorBridge : nil;
+    if (!bridge) return;
+    NSTimeInterval now = [[NSDate date] timeIntervalSince1970];
+    NSString *timeStamp = [NSString stringWithFormat:@"%ld", (long)(now * 1000)];
+    NSString *randNum = [AntForestManager getNumberRandom:15];
+    NSString *url = self.manorH5Url ?: @"https://66666674.h5app.alipay.com/www/index.html";
+    NSString *chefArg = [NSString stringWithFormat:@"[{\"handlerName\":\"rpc\",\"data\":{\"operationType\":\"com.alipay.antfarm.chickenChefTask\",\"showError\":false,\"showLoading\":false,\"requestData\":[{\"farmId\":\"%@\",\"requestType\":\"NORMAL\",\"sceneCode\":\"ANTFARM\",\"source\":\"H5\",\"version\":\"1.8.2302070202.46\"}],\"getResponse\":true},\"callbackId\":\"rpc_%@.%@\"}]", self.lastManorFarmId ?: @"", timeStamp, randNum];
+    [bridge _doFlushMessageQueue:chefArg url:url];
+    [self recordStage:@"蚂蚁庄园：查询小鸡大厨任务"];
+}
+
+// 10. 执行小鸡大厨烹饪
+- (void)manorChickenChefCook:(NSString *)taskId {
+    if (!self.enableAutoManor || !taskId.length) return;
+    PSDJsBridge *bridge = (self.manorBridge && self.manorBridge != self.jsBridge) ? self.manorBridge : nil;
+    if (!bridge) return;
+    NSTimeInterval now = [[NSDate date] timeIntervalSince1970];
+    NSString *timeStamp = [NSString stringWithFormat:@"%ld", (long)(now * 1000)];
+    NSString *randNum = [AntForestManager getNumberRandom:15];
+    NSString *url = self.manorH5Url ?: @"https://66666674.h5app.alipay.com/www/index.html";
+    NSString *cookArg = [NSString stringWithFormat:@"[{\"handlerName\":\"rpc\",\"data\":{\"operationType\":\"com.alipay.antfarm.chickenChefCook\",\"showError\":false,\"showLoading\":false,\"requestData\":[{\"taskId\":\"%@\",\"farmId\":\"%@\",\"requestType\":\"NORMAL\",\"sceneCode\":\"ANTFARM\",\"source\":\"H5\",\"version\":\"1.8.2302070202.46\"}],\"getResponse\":true},\"callbackId\":\"rpc_%@.%@\"}]", taskId, self.lastManorFarmId ?: @"", timeStamp, randNum];
+    [bridge _doFlushMessageQueue:cookArg url:url];
+    [self recordStage:[NSString stringWithFormat:@"蚂蚁庄园：大厨烹饪 %@", taskId]];
+}
+
+// 13. 查询小鸡日记
+- (void)queryManorChickenDiary {
+    if (!self.enableAutoManor) return;
+    PSDJsBridge *bridge = (self.manorBridge && self.manorBridge != self.jsBridge) ? self.manorBridge : nil;
+    if (!bridge) return;
+    NSTimeInterval now = [[NSDate date] timeIntervalSince1970];
+    NSString *timeStamp = [NSString stringWithFormat:@"%ld", (long)(now * 1000)];
+    NSString *randNum = [AntForestManager getNumberRandom:15];
+    NSString *url = self.manorH5Url ?: @"https://66666674.h5app.alipay.com/www/index.html";
+    NSString *diaryArg = [NSString stringWithFormat:@"[{\"handlerName\":\"rpc\",\"data\":{\"operationType\":\"com.alipay.antfarm.chickenDiary\",\"showError\":false,\"showLoading\":false,\"requestData\":[{\"farmId\":\"%@\",\"requestType\":\"NORMAL\",\"sceneCode\":\"ANTFARM\",\"source\":\"H5\",\"version\":\"1.8.2302070202.46\"}],\"getResponse\":true},\"callbackId\":\"rpc_%@.%@\"}]", self.lastManorFarmId ?: @"", timeStamp, randNum];
+    [bridge _doFlushMessageQueue:diaryArg url:url];
+    [self recordStage:@"蚂蚁庄园：查询小鸡日记"];
+}
+
+// 23. 庄园小视频任务
+- (void)doManorVideoTask {
+    if (!self.enableAutoManor) return;
+    PSDJsBridge *bridge = (self.manorBridge && self.manorBridge != self.jsBridge) ? self.manorBridge : nil;
+    if (!bridge) return;
+    NSTimeInterval now = [[NSDate date] timeIntervalSince1970];
+    NSString *timeStamp = [NSString stringWithFormat:@"%ld", (long)(now * 1000)];
+    NSString *randNum = [AntForestManager getNumberRandom:15];
+    NSString *url = self.manorH5Url ?: @"https://66666674.h5app.alipay.com/www/index.html";
+    // 查询视频 URL
+    NSString *queryArg = [NSString stringWithFormat:@"[{\"handlerName\":\"rpc\",\"data\":{\"operationType\":\"com.alipay.antfarm.queryTabVideoUrl\",\"showError\":false,\"showLoading\":false,\"requestData\":[{\"farmId\":\"%@\",\"requestType\":\"NORMAL\",\"sceneCode\":\"ANTFARM\",\"source\":\"H5\",\"version\":\"1.8.2302070202.46\"}],\"getResponse\":true},\"callbackId\":\"rpc_%@.%@\"}]", self.lastManorFarmId ?: @"", timeStamp, randNum];
+    [bridge _doFlushMessageQueue:queryArg url:url];
+    [self recordStage:@"蚂蚁庄园：查询小视频"];
+    // 延迟后投递视频
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(2000 * NSEC_PER_MSEC)), dispatch_get_main_queue(), ^{
+        NSString *deliverArg = [NSString stringWithFormat:@"[{\"handlerName\":\"rpc\",\"data\":{\"operationType\":\"com.alipay.antfarm.videoDeliverModule\",\"showError\":false,\"showLoading\":false,\"requestData\":[{\"farmId\":\"%@\",\"requestType\":\"NORMAL\",\"sceneCode\":\"ANTFARM\",\"source\":\"H5\",\"version\":\"1.8.2302070202.46\"}],\"getResponse\":true},\"callbackId\":\"rpc_%@.%@\"}]", self.lastManorFarmId ?: @"", [NSString stringWithFormat:@"%ld", (long)([[NSDate date] timeIntervalSince1970] * 1000)], [AntForestManager getNumberRandom:15]];
+        [bridge _doFlushMessageQueue:deliverArg url:url];
+        [self recordStage:@"蚂蚁庄园：投递小视频"];
+    });
+    // 观看 15.1 秒后触发
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(15100 * NSEC_PER_MSEC)), dispatch_get_main_queue(), ^{
+        NSString *triggerArg = [NSString stringWithFormat:@"[{\"handlerName\":\"rpc\",\"data\":{\"operationType\":\"com.alipay.antfarm.videoTrigger\",\"showError\":false,\"showLoading\":false,\"requestData\":[{\"farmId\":\"%@\",\"requestType\":\"NORMAL\",\"sceneCode\":\"ANTFARM\",\"source\":\"H5\",\"version\":\"1.8.2302070202.46\"}],\"getResponse\":true},\"callbackId\":\"rpc_%@.%@\"}]", self.lastManorFarmId ?: @"", [NSString stringWithFormat:@"%ld", (long)([[NSDate date] timeIntervalSince1970] * 1000)], [AntForestManager getNumberRandom:15]];
+        [bridge _doFlushMessageQueue:triggerArg url:url];
+        [self recordStage:@"蚂蚁庄园：触发小视频"];
+    });
+}
+
 - (void)checkAndRunManorAutomations {
     if (!self.enableAutoManor) return;
     
@@ -6443,6 +6570,38 @@ static NSInteger extractTaskBrowseSeconds(NSDictionary *baseInfo, NSDictionary *
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(4000 * NSEC_PER_MSEC)), dispatch_get_main_queue(), ^{
         [self queryManorFarmTasks];
     });
+    
+    // 6. 查询小鸡大厨任务
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(5000 * NSEC_PER_MSEC)), dispatch_get_main_queue(), ^{
+        [self queryManorChickenChefTasks];
+    });
+    
+    // 7. 查询小鸡日记
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(5500 * NSEC_PER_MSEC)), dispatch_get_main_queue(), ^{
+        [self queryManorChickenDiary];
+    });
+    
+    // 8. 庄园小视频任务
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(6000 * NSEC_PER_MSEC)), dispatch_get_main_queue(), ^{
+        [self doManorVideoTask];
+    });
+    
+    // 9. 厨房做面包
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(7000 * NSEC_PER_MSEC)), dispatch_get_main_queue(), ^{
+        [self makeManorSnack];
+    });
+    
+    // 10. 小鸡睡觉（仅在睡前时段触发）
+    NSDateFormatter *hourFmt = [[NSDateFormatter alloc] init];
+    hourFmt.locale = [NSLocale localeWithLocaleIdentifier:@"en_US_POSIX"];
+    hourFmt.dateFormat = @"HH";
+    NSString *hourStr = [hourFmt stringFromDate:[NSDate date]];
+    NSInteger hour = hourStr.integerValue;
+    if (hour >= 22 || hour < 6) {
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(8000 * NSEC_PER_MSEC)), dispatch_get_main_queue(), ^{
+            [self manorSleep];
+        });
+    }
 }
 
 - (void)handleManorResponse:(NSDictionary *)dict {

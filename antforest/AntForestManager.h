@@ -137,6 +137,14 @@ NS_ASSUME_NONNULL_BEGIN
 -(void)closeManorTaskPanelOnWebView;
 -(void)enterManorFarm;
 -(void)checkAndRunManorAutomations;
+-(void)manorSleep;
+-(void)manorWakeUp;
+-(void)recallManorChicken;
+-(void)makeManorSnack;
+-(void)queryManorChickenChefTasks;
+-(void)manorChickenChefCook:(NSString *)taskId;
+-(void)queryManorChickenDiary;
+-(void)doManorVideoTask;
 -(void)signManorDaily;
 -(void)answerManorClassroomQuestion;
 -(void)runManorTasks;
