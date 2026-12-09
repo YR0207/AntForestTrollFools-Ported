@@ -1111,6 +1111,10 @@ static void installEarnEnergyCollector(id controller) {
 
 @interface AntForestSettingsPanel : UIViewController
 @property (nonatomic, strong) UIButton *rewardButton;
+@property (nonatomic, strong) UIView *sgContainer;
+@property (nonatomic, strong) UIView *sgForestContainer;
+@property (nonatomic, strong) UIView *sgFarmContainer;
+@property (nonatomic, strong) UIView *sgManorContainer;
 @end
 
 @interface AntForestWaterPanel : UIViewController <UITableViewDataSource, UITableViewDelegate, UISearchResultsUpdating>
@@ -1779,11 +1783,11 @@ static void installEarnEnergyCollector(id controller) {
 
     // ===== Sesame-GR 移植功能（可折叠，置于面板顶部） =====
     UIButton *sgToggleBtn = [UIButton buttonWithType:UIButtonTypeSystem]; [sgToggleBtn setTitle:@"Sesame-GR 移植功能 ▶" forState:UIControlStateNormal]; sgToggleBtn.titleLabel.font = [UIFont systemFontOfSize:16 weight:UIFontWeightBold]; [sgToggleBtn setTitleColor:[UIColor colorWithRed:0.07 green:0.31 blue:0.18 alpha:1.0] forState:UIControlStateNormal]; [sgToggleBtn addTarget:self action:@selector(toggleSGContainer:) forControlEvents:UIControlEventTouchUpInside]; sgToggleBtn.translatesAutoresizingMaskIntoConstraints = NO;
-    UIView *sgContainer = [[UIView alloc] init]; sgContainer.translatesAutoresizingMaskIntoConstraints = NO; sgContainer.hidden = YES;
+    self.sgContainer = [[UIView alloc] init]; self.sgContainer.translatesAutoresizingMaskIntoConstraints = NO; self.self.sgContainer.hidden = YES;
 
     // 森林子分组（可折叠）
     UIButton *sgForestToggle = [UIButton buttonWithType:UIButtonTypeSystem]; [sgForestToggle setTitle:@"蚂蚁森林 ▶" forState:UIControlStateNormal]; sgForestToggle.titleLabel.font = [UIFont systemFontOfSize:14 weight:UIFontWeightSemibold]; [sgForestToggle setTitleColor:UIColor.secondaryLabelColor forState:UIControlStateNormal]; [sgForestToggle addTarget:self action:@selector(toggleSGForest:) forControlEvents:UIControlEventTouchUpInside]; sgForestToggle.translatesAutoresizingMaskIntoConstraints = NO;
-    UIView *sgForestContainer = [[UIView alloc] init]; sgForestContainer.translatesAutoresizingMaskIntoConstraints = NO; sgForestContainer.hidden = YES;
+    self.sgForestContainer = [[UIView alloc] init]; self.sgForestContainer.translatesAutoresizingMaskIntoConstraints = NO; self.self.sgForestContainer.hidden = YES;
     UIButton *sgBatchCollect = [self settingsButtonWithTitle:@"批量一键收取" detail:@"同一好友多个能量球一次 RPC 收取" icon:@"bolt.fill" action:nil];
     UISwitch *sgBatchCollectSwitch = [[UISwitch alloc] init]; sgBatchCollectSwitch.on = NO; sgBatchCollectSwitch.translatesAutoresizingMaskIntoConstraints = NO; [sgBatchCollectSwitch addTarget:self action:@selector(toggleSGBatchCollect:) forControlEvents:UIControlEventValueChanged]; [sgBatchCollect addSubview:sgBatchCollectSwitch];
     UIButton *sgMultiplierCard = [self settingsButtonWithTitle:@"翻倍卡智能规划" detail:@"查询道具列表规划最优使用路线" icon:@"chart.line.uptrend.xyaxis" action:nil];
@@ -1815,7 +1819,7 @@ static void installEarnEnergyCollector(id controller) {
 
     // 农场子分组（可折叠）
     UIButton *sgFarmToggle = [UIButton buttonWithType:UIButtonTypeSystem]; [sgFarmToggle setTitle:@"芭芭农场 ▶" forState:UIControlStateNormal]; sgFarmToggle.titleLabel.font = [UIFont systemFontOfSize:14 weight:UIFontWeightSemibold]; [sgFarmToggle setTitleColor:UIColor.secondaryLabelColor forState:UIControlStateNormal]; [sgFarmToggle addTarget:self action:@selector(toggleSGFarm:) forControlEvents:UIControlEventTouchUpInside]; sgFarmToggle.translatesAutoresizingMaskIntoConstraints = NO;
-    UIView *sgFarmContainer = [[UIView alloc] init]; sgFarmContainer.translatesAutoresizingMaskIntoConstraints = NO; sgFarmContainer.hidden = YES;
+    self.sgFarmContainer = [[UIView alloc] init]; self.sgFarmContainer.translatesAutoresizingMaskIntoConstraints = NO; self.self.sgFarmContainer.hidden = YES;
     UIButton *sgFarmMultiScene = [self settingsButtonWithTitle:@"多场景施肥" detail:@"切换主场景/余额宝场景" icon:@"arrow.triangle.2.circlepath" action:nil];
     UISwitch *sgFarmMultiSceneSwitch = [[UISwitch alloc] init]; sgFarmMultiSceneSwitch.on = NO; sgFarmMultiSceneSwitch.translatesAutoresizingMaskIntoConstraints = NO; [sgFarmMultiSceneSwitch addTarget:self action:@selector(toggleSGFarmMultiScene:) forControlEvents:UIControlEventValueChanged]; [sgFarmMultiScene addSubview:sgFarmMultiSceneSwitch];
     UIButton *sgFarmBatchManure = [self settingsButtonWithTitle:@"一键施肥5次" detail:@"批量施肥5次+设备指纹" icon:@"tractor" action:nil];
@@ -1835,7 +1839,7 @@ static void installEarnEnergyCollector(id controller) {
 
     // 庄园子分组（可折叠）
     UIButton *sgManorToggle = [UIButton buttonWithType:UIButtonTypeSystem]; [sgManorToggle setTitle:@"蚂蚁庄园 ▶" forState:UIControlStateNormal]; sgManorToggle.titleLabel.font = [UIFont systemFontOfSize:14 weight:UIFontWeightSemibold]; [sgManorToggle setTitleColor:UIColor.secondaryLabelColor forState:UIControlStateNormal]; [sgManorToggle addTarget:self action:@selector(toggleSGManor:) forControlEvents:UIControlEventTouchUpInside]; sgManorToggle.translatesAutoresizingMaskIntoConstraints = NO;
-    UIView *sgManorContainer = [[UIView alloc] init]; sgManorContainer.translatesAutoresizingMaskIntoConstraints = NO; sgManorContainer.hidden = YES;
+    self.sgManorContainer = [[UIView alloc] init]; self.sgManorContainer.translatesAutoresizingMaskIntoConstraints = NO; self.self.sgManorContainer.hidden = YES;
     UIButton *sgManorSleep = [self settingsButtonWithTitle:@"小鸡睡觉" detail:@"22:00-06:00自动让小鸡睡觉" icon:@"moon.fill" action:nil];
     UISwitch *sgManorSleepSwitch = [[UISwitch alloc] init]; sgManorSleepSwitch.on = NO; sgManorSleepSwitch.translatesAutoresizingMaskIntoConstraints = NO; [sgManorSleepSwitch addTarget:self action:@selector(toggleSGManorSleep:) forControlEvents:UIControlEventValueChanged]; [sgManorSleep addSubview:sgManorSleepSwitch];
     UIButton *sgManorWakeUp = [self settingsButtonWithTitle:@"小鸡起床" detail:@"自动唤醒小鸡" icon:@"sun.max.fill" action:nil];
@@ -1851,12 +1855,12 @@ static void installEarnEnergyCollector(id controller) {
     UIButton *sgManorVideo = [self settingsButtonWithTitle:@"庄园小视频" detail:@"查询投递并触发小视频" icon:@"play.circle.fill" action:nil];
     UISwitch *sgManorVideoSwitch = [[UISwitch alloc] init]; sgManorVideoSwitch.on = NO; sgManorVideoSwitch.translatesAutoresizingMaskIntoConstraints = NO; [sgManorVideoSwitch addTarget:self action:@selector(toggleSGManorVideo:) forControlEvents:UIControlEventValueChanged]; [sgManorVideo addSubview:sgManorVideoSwitch];
     
-    [contentView addSubview:sgToggleBtn]; [contentView addSubview:sgContainer];
-    [sgContainer addSubview:sgForestToggle]; [sgContainer addSubview:sgForestContainer];
+    [contentView addSubview:sgToggleBtn]; [contentView addSubview:self.sgContainer];
+    [sgContainer addSubview:sgForestToggle]; [self.sgContainer addSubview:self.sgForestContainer];
     [sgForestContainer addSubview:sgBatchCollect]; [sgForestContainer addSubview:sgMultiplierCard]; [sgForestContainer addSubview:sgRobExpand]; [sgForestContainer addSubview:sgPkEnergy]; [sgForestContainer addSubview:sgMedicalHealth]; [sgForestContainer addSubview:sgGreenRent]; [sgForestContainer addSubview:sgGreenLife]; [sgForestContainer addSubview:sgReadForest]; [sgForestContainer addSubview:sgEcoLife]; [sgForestContainer addSubview:sgYouthPrivilege]; [sgForestContainer addSubview:sgRetry]; [sgForestContainer addSubview:sgRateLimit]; [sgForestContainer addSubview:sgBatchScan]; [sgForestContainer addSubview:sgTimeOffset];
-    [sgContainer addSubview:sgFarmToggle]; [sgContainer addSubview:sgFarmContainer];
+    [sgContainer addSubview:sgFarmToggle]; [self.sgContainer addSubview:self.sgFarmContainer];
     [sgFarmContainer addSubview:sgFarmMultiScene]; [sgFarmContainer addSubview:sgFarmBatchManure]; [sgFarmContainer addSubview:sgAgriDraw]; [sgFarmContainer addSubview:sgFarmLottery]; [sgFarmContainer addSubview:sgFarmExtraInfo]; [sgFarmContainer addSubview:sgFarmDrawGame]; [sgFarmContainer addSubview:sgGoldenEgg]; [sgFarmContainer addSubview:sgOptionalPlay];
-    [sgContainer addSubview:sgManorToggle]; [sgContainer addSubview:sgManorContainer];
+    [sgContainer addSubview:sgManorToggle]; [self.sgContainer addSubview:self.sgManorContainer];
     [sgManorContainer addSubview:sgManorSleep]; [sgManorContainer addSubview:sgManorWakeUp]; [sgManorContainer addSubview:sgManorRecall]; [sgManorContainer addSubview:sgManorSnack]; [sgManorContainer addSubview:sgManorChef]; [sgManorContainer addSubview:sgManorDiary]; [sgManorContainer addSubview:sgManorVideo];
     [contentView addSubview:schedule]; [contentView addSubview:step]; [contentView addSubview:water]; [contentView addSubview:revive]; [contentView addSubview:earn]; [contentView addSubview:ocean]; [contentView addSubview:oceanTasks]; [contentView addSubview:reward]; [contentView addSubview:aiFish]; [contentView addSubview:dodoTasks]; [contentView addSubview:farmTasks]; [contentView addSubview:manorTasks]; [contentView addSubview:patrolNew];
     [NSLayoutConstraint activateConstraints:@[
@@ -1866,7 +1870,7 @@ static void installEarnEnergyCollector(id controller) {
         [contentView.bottomAnchor constraintEqualToAnchor:scrollView.contentLayoutGuide.bottomAnchor],
         [contentView.widthAnchor constraintEqualToAnchor:scrollView.frameLayoutGuide.widthAnchor],
         
-        [schedule.topAnchor constraintEqualToAnchor:sgContainer.bottomAnchor constant:12], [schedule.leadingAnchor constraintEqualToAnchor:contentView.leadingAnchor constant:16], [schedule.trailingAnchor constraintEqualToAnchor:contentView.trailingAnchor constant:-16], [schedule.heightAnchor constraintEqualToConstant:70],
+        [schedule.topAnchor constraintEqualToAnchor:self.sgContainer.bottomAnchor constant:12], [schedule.leadingAnchor constraintEqualToAnchor:contentView.leadingAnchor constant:16], [schedule.trailingAnchor constraintEqualToAnchor:contentView.trailingAnchor constant:-16], [schedule.heightAnchor constraintEqualToConstant:70],
         [step.topAnchor constraintEqualToAnchor:schedule.bottomAnchor constant:12], [step.leadingAnchor constraintEqualToAnchor:schedule.leadingAnchor], [step.trailingAnchor constraintEqualToAnchor:schedule.trailingAnchor], [step.heightAnchor constraintEqualToConstant:70],
         [water.topAnchor constraintEqualToAnchor:step.bottomAnchor constant:12], [water.leadingAnchor constraintEqualToAnchor:schedule.leadingAnchor], [water.trailingAnchor constraintEqualToAnchor:schedule.trailingAnchor], [water.heightAnchor constraintEqualToConstant:70],
         [revive.topAnchor constraintEqualToAnchor:water.bottomAnchor constant:12], [revive.leadingAnchor constraintEqualToAnchor:schedule.leadingAnchor], [revive.trailingAnchor constraintEqualToAnchor:schedule.trailingAnchor], [revive.heightAnchor constraintEqualToConstant:70],
@@ -1894,12 +1898,12 @@ static void installEarnEnergyCollector(id controller) {
 
         // Sesame-GR 可折叠分组约束
         [sgToggleBtn.topAnchor constraintEqualToAnchor:contentView.topAnchor constant:16], [sgToggleBtn.leadingAnchor constraintEqualToAnchor:contentView.leadingAnchor constant:16], [sgToggleBtn.trailingAnchor constraintEqualToAnchor:contentView.trailingAnchor constant:-16], [sgToggleBtn.heightAnchor constraintEqualToConstant:44],
-        [sgContainer.topAnchor constraintEqualToAnchor:sgToggleBtn.bottomAnchor constant:4], [sgContainer.leadingAnchor constraintEqualToAnchor:contentView.leadingAnchor], [sgContainer.trailingAnchor constraintEqualToAnchor:contentView.trailingAnchor],
+        [self.sgContainer.topAnchor constraintEqualToAnchor:sgToggleBtn.bottomAnchor constant:4], [self.sgContainer.leadingAnchor constraintEqualToAnchor:contentView.leadingAnchor], [self.sgContainer.trailingAnchor constraintEqualToAnchor:contentView.trailingAnchor],
 
         // 森林子分组
-        [sgForestToggle.topAnchor constraintEqualToAnchor:sgContainer.topAnchor constant:8], [sgForestToggle.leadingAnchor constraintEqualToAnchor:sgContainer.leadingAnchor constant:16],
-        [sgForestContainer.topAnchor constraintEqualToAnchor:sgForestToggle.bottomAnchor constant:4], [sgForestContainer.leadingAnchor constraintEqualToAnchor:sgContainer.leadingAnchor], [sgForestContainer.trailingAnchor constraintEqualToAnchor:sgContainer.trailingAnchor],
-        [sgBatchCollect.topAnchor constraintEqualToAnchor:sgForestContainer.topAnchor constant:4], [sgBatchCollect.leadingAnchor constraintEqualToAnchor:sgForestContainer.leadingAnchor constant:16], [sgBatchCollect.trailingAnchor constraintEqualToAnchor:sgForestContainer.trailingAnchor constant:-16], [sgBatchCollect.heightAnchor constraintEqualToConstant:70],
+        [sgForestToggle.topAnchor constraintEqualToAnchor:self.sgContainer.topAnchor constant:8], [sgForestToggle.leadingAnchor constraintEqualToAnchor:self.sgContainer.leadingAnchor constant:16],
+        [self.sgForestContainer.topAnchor constraintEqualToAnchor:sgForestToggle.bottomAnchor constant:4], [self.sgForestContainer.leadingAnchor constraintEqualToAnchor:self.sgContainer.leadingAnchor], [self.sgForestContainer.trailingAnchor constraintEqualToAnchor:self.sgContainer.trailingAnchor],
+        [sgBatchCollect.topAnchor constraintEqualToAnchor:self.sgForestContainer.topAnchor constant:4], [sgBatchCollect.leadingAnchor constraintEqualToAnchor:self.sgForestContainer.leadingAnchor constant:16], [sgBatchCollect.trailingAnchor constraintEqualToAnchor:self.sgForestContainer.trailingAnchor constant:-16], [sgBatchCollect.heightAnchor constraintEqualToConstant:70],
         [sgMultiplierCard.topAnchor constraintEqualToAnchor:sgBatchCollect.bottomAnchor constant:6], [sgMultiplierCard.leadingAnchor constraintEqualToAnchor:sgBatchCollect.leadingAnchor], [sgMultiplierCard.trailingAnchor constraintEqualToAnchor:sgBatchCollect.trailingAnchor], [sgMultiplierCard.heightAnchor constraintEqualToConstant:70],
         [sgRobExpand.topAnchor constraintEqualToAnchor:sgMultiplierCard.bottomAnchor constant:6], [sgRobExpand.leadingAnchor constraintEqualToAnchor:sgBatchCollect.leadingAnchor], [sgRobExpand.trailingAnchor constraintEqualToAnchor:sgBatchCollect.trailingAnchor], [sgRobExpand.heightAnchor constraintEqualToConstant:70],
         [sgPkEnergy.topAnchor constraintEqualToAnchor:sgRobExpand.bottomAnchor constant:6], [sgPkEnergy.leadingAnchor constraintEqualToAnchor:sgBatchCollect.leadingAnchor], [sgPkEnergy.trailingAnchor constraintEqualToAnchor:sgBatchCollect.trailingAnchor], [sgPkEnergy.heightAnchor constraintEqualToConstant:70],
@@ -1915,9 +1919,9 @@ static void installEarnEnergyCollector(id controller) {
         [sgTimeOffset.topAnchor constraintEqualToAnchor:sgBatchScan.bottomAnchor constant:6], [sgTimeOffset.leadingAnchor constraintEqualToAnchor:sgBatchCollect.leadingAnchor], [sgTimeOffset.trailingAnchor constraintEqualToAnchor:sgBatchCollect.trailingAnchor], [sgTimeOffset.heightAnchor constraintEqualToConstant:70],
 
         // 农场子分组
-        [sgFarmToggle.topAnchor constraintEqualToAnchor:sgTimeOffset.bottomAnchor constant:12], [sgFarmToggle.leadingAnchor constraintEqualToAnchor:sgContainer.leadingAnchor constant:16],
-        [sgFarmContainer.topAnchor constraintEqualToAnchor:sgFarmToggle.bottomAnchor constant:4], [sgFarmContainer.leadingAnchor constraintEqualToAnchor:sgContainer.leadingAnchor], [sgFarmContainer.trailingAnchor constraintEqualToAnchor:sgContainer.trailingAnchor],
-        [sgFarmMultiScene.topAnchor constraintEqualToAnchor:sgFarmContainer.topAnchor constant:4], [sgFarmMultiScene.leadingAnchor constraintEqualToAnchor:sgFarmContainer.leadingAnchor constant:16], [sgFarmMultiScene.trailingAnchor constraintEqualToAnchor:sgFarmContainer.trailingAnchor constant:-16], [sgFarmMultiScene.heightAnchor constraintEqualToConstant:70],
+        [sgFarmToggle.topAnchor constraintEqualToAnchor:sgTimeOffset.bottomAnchor constant:12], [sgFarmToggle.leadingAnchor constraintEqualToAnchor:self.sgContainer.leadingAnchor constant:16],
+        [self.sgFarmContainer.topAnchor constraintEqualToAnchor:sgFarmToggle.bottomAnchor constant:4], [self.sgFarmContainer.leadingAnchor constraintEqualToAnchor:self.sgContainer.leadingAnchor], [self.sgFarmContainer.trailingAnchor constraintEqualToAnchor:self.sgContainer.trailingAnchor],
+        [sgFarmMultiScene.topAnchor constraintEqualToAnchor:self.sgFarmContainer.topAnchor constant:4], [sgFarmMultiScene.leadingAnchor constraintEqualToAnchor:self.sgFarmContainer.leadingAnchor constant:16], [sgFarmMultiScene.trailingAnchor constraintEqualToAnchor:self.sgFarmContainer.trailingAnchor constant:-16], [sgFarmMultiScene.heightAnchor constraintEqualToConstant:70],
         [sgFarmBatchManure.topAnchor constraintEqualToAnchor:sgFarmMultiScene.bottomAnchor constant:6], [sgFarmBatchManure.leadingAnchor constraintEqualToAnchor:sgFarmMultiScene.leadingAnchor], [sgFarmBatchManure.trailingAnchor constraintEqualToAnchor:sgFarmMultiScene.trailingAnchor], [sgFarmBatchManure.heightAnchor constraintEqualToConstant:70],
         [sgAgriDraw.topAnchor constraintEqualToAnchor:sgFarmBatchManure.bottomAnchor constant:6], [sgAgriDraw.leadingAnchor constraintEqualToAnchor:sgFarmMultiScene.leadingAnchor], [sgAgriDraw.trailingAnchor constraintEqualToAnchor:sgFarmMultiScene.trailingAnchor], [sgAgriDraw.heightAnchor constraintEqualToConstant:70],
         [sgFarmLottery.topAnchor constraintEqualToAnchor:sgAgriDraw.bottomAnchor constant:6], [sgFarmLottery.leadingAnchor constraintEqualToAnchor:sgFarmMultiScene.leadingAnchor], [sgFarmLottery.trailingAnchor constraintEqualToAnchor:sgFarmMultiScene.trailingAnchor], [sgFarmLottery.heightAnchor constraintEqualToConstant:70],
@@ -1927,9 +1931,9 @@ static void installEarnEnergyCollector(id controller) {
         [sgOptionalPlay.topAnchor constraintEqualToAnchor:sgGoldenEgg.bottomAnchor constant:6], [sgOptionalPlay.leadingAnchor constraintEqualToAnchor:sgFarmMultiScene.leadingAnchor], [sgOptionalPlay.trailingAnchor constraintEqualToAnchor:sgFarmMultiScene.trailingAnchor], [sgOptionalPlay.heightAnchor constraintEqualToConstant:70],
 
         // 庄园子分组
-        [sgManorToggle.topAnchor constraintEqualToAnchor:sgOptionalPlay.bottomAnchor constant:12], [sgManorToggle.leadingAnchor constraintEqualToAnchor:sgContainer.leadingAnchor constant:16],
-        [sgManorContainer.topAnchor constraintEqualToAnchor:sgManorToggle.bottomAnchor constant:4], [sgManorContainer.leadingAnchor constraintEqualToAnchor:sgContainer.leadingAnchor], [sgManorContainer.trailingAnchor constraintEqualToAnchor:sgContainer.trailingAnchor],
-        [sgManorSleep.topAnchor constraintEqualToAnchor:sgManorContainer.topAnchor constant:4], [sgManorSleep.leadingAnchor constraintEqualToAnchor:sgManorContainer.leadingAnchor constant:16], [sgManorSleep.trailingAnchor constraintEqualToAnchor:sgManorContainer.trailingAnchor constant:-16], [sgManorSleep.heightAnchor constraintEqualToConstant:70],
+        [sgManorToggle.topAnchor constraintEqualToAnchor:sgOptionalPlay.bottomAnchor constant:12], [sgManorToggle.leadingAnchor constraintEqualToAnchor:self.sgContainer.leadingAnchor constant:16],
+        [self.sgManorContainer.topAnchor constraintEqualToAnchor:sgManorToggle.bottomAnchor constant:4], [self.sgManorContainer.leadingAnchor constraintEqualToAnchor:self.sgContainer.leadingAnchor], [self.sgManorContainer.trailingAnchor constraintEqualToAnchor:self.sgContainer.trailingAnchor],
+        [sgManorSleep.topAnchor constraintEqualToAnchor:self.sgManorContainer.topAnchor constant:4], [sgManorSleep.leadingAnchor constraintEqualToAnchor:self.sgManorContainer.leadingAnchor constant:16], [sgManorSleep.trailingAnchor constraintEqualToAnchor:self.sgManorContainer.trailingAnchor constant:-16], [sgManorSleep.heightAnchor constraintEqualToConstant:70],
         [sgManorWakeUp.topAnchor constraintEqualToAnchor:sgManorSleep.bottomAnchor constant:6], [sgManorWakeUp.leadingAnchor constraintEqualToAnchor:sgManorSleep.leadingAnchor], [sgManorWakeUp.trailingAnchor constraintEqualToAnchor:sgManorSleep.trailingAnchor], [sgManorWakeUp.heightAnchor constraintEqualToConstant:70],
         [sgManorRecall.topAnchor constraintEqualToAnchor:sgManorWakeUp.bottomAnchor constant:6], [sgManorRecall.leadingAnchor constraintEqualToAnchor:sgManorSleep.leadingAnchor], [sgManorRecall.trailingAnchor constraintEqualToAnchor:sgManorSleep.trailingAnchor], [sgManorRecall.heightAnchor constraintEqualToConstant:70],
         [sgManorSnack.topAnchor constraintEqualToAnchor:sgManorRecall.bottomAnchor constant:6], [sgManorSnack.leadingAnchor constraintEqualToAnchor:sgManorSleep.leadingAnchor], [sgManorSnack.trailingAnchor constraintEqualToAnchor:sgManorSleep.trailingAnchor], [sgManorSnack.heightAnchor constraintEqualToConstant:70],
@@ -2044,10 +2048,10 @@ static void installEarnEnergyCollector(id controller) {
 - (void)toggleAutoManor:(UISwitch *)sender { AntForestManager.sharedInstance.enableAutoManor = sender.on; [NSUserDefaults.standardUserDefaults setBool:sender.on forKey:@"enableAutoManor"]; [AntForestManager.sharedInstance recordStage:[NSString stringWithFormat:@"蚂蚁庄园 · 功能已%@", sender.on ? @"开启" : @"关闭"]]; }
 - (void)toggleAutoPatrolNew:(UISwitch *)sender { AntForestManager.sharedInstance.enableAutoPatrolNew = sender.on; [NSUserDefaults.standardUserDefaults setBool:sender.on forKey:@"enableAutoPatrolNew"]; [AntForestManager.sharedInstance recordStage:[NSString stringWithFormat:@"新版保护地（大富翁） · 功能已%@", sender.on ? @"开启" : @"关闭"]]; }
 // ===== Sesame-GR 移植功能开关 =====
-- (void)toggleSGContainer:(UIButton *)sender { sgContainer.hidden = !sgContainer.hidden; [sender setTitle:sgContainer.hidden ? @"Sesame-GR 移植功能 ▶" : @"Sesame-GR 移植功能 ▼" forState:UIControlStateNormal]; }
-- (void)toggleSGForest:(UIButton *)sender { sgForestContainer.hidden = !sgForestContainer.hidden; [sender setTitle:sgForestContainer.hidden ? @"蚂蚁森林 ▶" : @"蚂蚁森林 ▼" forState:UIControlStateNormal]; }
-- (void)toggleSGFarm:(UIButton *)sender { sgFarmContainer.hidden = !sgFarmContainer.hidden; [sender setTitle:sgFarmContainer.hidden ? @"芭芭农场 ▶" : @"芭芭农场 ▼" forState:UIControlStateNormal]; }
-- (void)toggleSGManor:(UIButton *)sender { sgManorContainer.hidden = !sgManorContainer.hidden; [sender setTitle:sgManorContainer.hidden ? @"蚂蚁庄园 ▶" : @"蚂蚁庄园 ▼" forState:UIControlStateNormal]; }
+- (void)toggleSGContainer:(UIButton *)sender { self.sgContainer.hidden = !self.sgContainer.hidden; [sender setTitle:self.sgContainer.hidden ? @"Sesame-GR 移植功能 ▶" : @"Sesame-GR 移植功能 ▼" forState:UIControlStateNormal]; }
+- (void)toggleSGForest:(UIButton *)sender { self.sgForestContainer.hidden = !self.sgForestContainer.hidden; [sender setTitle:self.sgForestContainer.hidden ? @"蚂蚁森林 ▶" : @"蚂蚁森林 ▼" forState:UIControlStateNormal]; }
+- (void)toggleSGFarm:(UIButton *)sender { self.sgFarmContainer.hidden = !self.sgFarmContainer.hidden; [sender setTitle:self.sgFarmContainer.hidden ? @"芭芭农场 ▶" : @"芭芭农场 ▼" forState:UIControlStateNormal]; }
+- (void)toggleSGManor:(UIButton *)sender { self.sgManorContainer.hidden = !self.sgManorContainer.hidden; [sender setTitle:self.sgManorContainer.hidden ? @"蚂蚁庄园 ▶" : @"蚂蚁庄园 ▼" forState:UIControlStateNormal]; }
 - (void)toggleSGBatchCollect:(UISwitch *)sender { AntForestManager.sharedInstance.enableSGBatchCollect = sender.on; [NSUserDefaults.standardUserDefaults setBool:sender.on forKey:@"enableSGBatchCollect"]; [AntForestManager.sharedInstance recordStage:[NSString stringWithFormat:@"批量一键收取已%@", sender.on ? @"开启" : @"关闭"]]; }
 - (void)toggleSGMultiplierCard:(UISwitch *)sender { AntForestManager.sharedInstance.enableSGMultiplierCard = sender.on; [NSUserDefaults.standardUserDefaults setBool:sender.on forKey:@"enableSGMultiplierCard"]; [AntForestManager.sharedInstance recordStage:[NSString stringWithFormat:@"翻倍卡智能规划已%@", sender.on ? @"开启" : @"关闭"]]; }
 - (void)toggleSGRobExpand:(UISwitch *)sender { AntForestManager.sharedInstance.enableSGRobExpand = sender.on; [NSUserDefaults.standardUserDefaults setBool:sender.on forKey:@"enableSGRobExpand"]; [AntForestManager.sharedInstance recordStage:[NSString stringWithFormat:@"翻倍卡额外能量已%@", sender.on ? @"开启" : @"关闭"]]; }
