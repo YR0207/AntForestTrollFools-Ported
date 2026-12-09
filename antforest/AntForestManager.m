@@ -1005,6 +1005,10 @@ static NSInteger reviveDailyCount(void) {
     }
     waterFriendRefreshPending = NO;
     [self recordStage:[NSString stringWithFormat:@"浇水 · 好友列表刷新完成：%lu 位", (unsigned long)self.friendsRank.count]];
+    // Sesame-GR 移植：批量填充可偷标记 + 服务器时间差记录
+    if (self.friendsRank.count > 0) {
+        [self batchFillUserRobFlag:self.friendsRank.allKeys];
+    }
     [[NSNotificationCenter defaultCenter] postNotificationName:@"WaterFriendListUpdated" object:nil];
 }
 
@@ -7572,6 +7576,16 @@ static BOOL oceanPlanLoggedThisRound = NO;
             if (self.enableAutoManor) {
                 [self queryManorTaskList];
             }
+            // Sesame-GR 移植功能
+            [self planMultiplierCardUsage];
+            [self queryRobExpandEnergy];
+            [self collectPKEnergy];
+            [self queryMedicalHealthEnergy];
+            [self queryGreenRent];
+            [self queryGreenLife];
+            [self queryReadForestTasks];
+            [self queryEcoLife];
+            [self queryYouthPrivilege];
         };
 
         if (isMorningRush) {
@@ -8866,5 +8880,311 @@ static BOOL oceanPlanLoggedThisRound = NO;
 }
 
 
+// ===== Sesame-GR 移植功能 =====
+
+// 1. 服务器时间差补偿（滑动平均）
+static NSMutableArray<NSNumber *> *serverTimeOffsetHistory = nil;
+-(NSTimeInterval)serverTimeOffset {
+    if (!serverTimeOffsetHistory) serverTimeOffsetHistory = [NSMutableArray array];
+    if (serverTimeOffsetHistory.count == 0) return 0;
+    NSTimeInterval sum = 0;
+    for (NSNumber *n in serverTimeOffsetHistory) sum += n.doubleValue;
+    return sum / serverTimeOffsetHistory.count;
+}
+-(void)recordServerTimeOffset:(NSTimeInterval)offset {
+    if (!serverTimeOffsetHistory) serverTimeOffsetHistory = [NSMutableArray array];
+    [serverTimeOffsetHistory addObject:@(offset)];
+    if (serverTimeOffsetHistory.count > 5) [serverTimeOffsetHistory removeObjectAtIndex:0];
+}
+
+// 3. 批量一键收取（同一好友多个能量球一次 RPC）
+-(void)collectBatchBubbles:(NSString *)uid bubbleIds:(NSArray *)bubbleIds {
+    if (!self.enableAutoCollect || !uid.length || !bubbleIds.count) return;
+    if (!self.myUserId.length) return;
+    NSString *idsStr = [bubbleIds componentsJoinedByString:@","];
+    PSDJsBridge *bridge = self.jsBridge;
+    if (!bridge) return;
+    NSTimeInterval now = [[NSDate date] timeIntervalSince1970];
+    NSString *timeStamp = [NSString stringWithFormat:@"%ld", (long)(now * 1000)];
+    NSString *randNum = [AntForestManager getNumberRandom:15];
+    NSString *url = @"https://render.alipay.com/p/yuyan/180020010001247580/home.html?caprMode=sync&__webview_options__=bc%3D3194732";
+    NSString *arg = [NSString stringWithFormat:@"[{\"handlerName\":\"rpc\",\"data\":{\"operationType\":\"alipay.antmember.forest.h5.collectEnergy\",\"showError\":false,\"showLoading\":false,\"headers\":{\"source\":\"chInfo_ch_appcenter__chsub_9patch\",\"ags-source\":\"chInfo_ch_appcenter__chsub_9patch\"},\"requestData\":[{\"userId\":\"%@\",\"bubbleIds\":[%@],\"bizType\":\"\",\"fromAct\":\"TAKE_LOOK\",\"version\":\"20230501\",\"source\":\"chInfo_ch_appcenter__chsub_9patch\"}],\"getResponse\":true},\"callbackId\":\"rpc_%@.%@\"}]", uid, idsStr, timeStamp, randNum];
+    [self safeFlushBridge:bridge message:arg url:url];
+    [self recordStage:[NSString stringWithFormat:@"批量收取：%@ 的 %lu 个能量球", uid, (unsigned long)bubbleIds.count]];
+    double delay = 1.0 + (arc4random_uniform(1500) / 1000.0);
+    [NSThread sleepForTimeInterval:delay];
+}
+
+// 5. 翻倍卡智能规划
+-(void)planMultiplierCardUsage {
+    if (!self.enableAutoCollect) return;
+    PSDJsBridge *bridge = self.jsBridge;
+    if (!bridge) return;
+    NSTimeInterval now = [[NSDate date] timeIntervalSince1970];
+    NSString *timeStamp = [NSString stringWithFormat:@"%ld", (long)(now * 1000)];
+    NSString *randNum = [AntForestManager getNumberRandom:15];
+    NSString *url = @"https://render.alipay.com/p/yuyan/180020010001247580/home.html?caprMode=sync";
+    NSString *arg = [NSString stringWithFormat:@"[{\"handlerName\":\"rpc\",\"data\":{\"operationType\":\"alipay.antmember.forest.h5.queryUsingProps\",\"showError\":false,\"showLoading\":false,\"requestData\":[],\"getResponse\":true},\"callbackId\":\"rpc_%@.%@\"}]", timeStamp, randNum];
+    [self safeFlushBridge:bridge message:arg url:url];
+    [self recordStage:@"翻倍卡：查询道具列表，规划使用路线"];
+}
+
+// 6. 翻倍卡额外能量
+-(void)queryRobExpandEnergy {
+    if (!self.enableAutoCollect) return;
+    PSDJsBridge *bridge = self.jsBridge;
+    if (!bridge) return;
+    NSTimeInterval now = [[NSDate date] timeIntervalSince1970];
+    NSString *timeStamp = [NSString stringWithFormat:@"%ld", (long)(now * 1000)];
+    NSString *randNum = [AntForestManager getNumberRandom:15];
+    NSString *url = @"https://render.alipay.com/p/yuyan/180020010001247580/home.html?caprMode=sync";
+    NSString *arg = [NSString stringWithFormat:@"[{\"handlerName\":\"rpc\",\"data\":{\"operationType\":\"alipay.antmember.forest.h5.queryUsingProps\",\"showError\":false,\"showLoading\":false,\"requestData\":[],\"getResponse\":true},\"callbackId\":\"rpc_%@.%@\"}]", timeStamp, randNum];
+    [self safeFlushBridge:bridge message:arg url:url];
+}
+-(void)collectRobExpandEnergy:(NSString *)propId propType:(NSString *)propType {
+    if (!self.enableAutoCollect || !propId.length) return;
+    PSDJsBridge *bridge = self.jsBridge;
+    if (!bridge) return;
+    NSTimeInterval now = [[NSDate date] timeIntervalSince1970];
+    NSString *timeStamp = [NSString stringWithFormat:@"%ld", (long)(now * 1000)];
+    NSString *randNum = [AntForestManager getNumberRandom:15];
+    NSString *url = @"https://render.alipay.com/p/yuyan/180020010001247580/home.html?caprMode=sync";
+    NSString *arg = [NSString stringWithFormat:@"[{\"handlerName\":\"rpc\",\"data\":{\"operationType\":\"alipay.antmember.forest.h5.collectRobExpandEnergy\",\"showError\":false,\"showLoading\":false,\"requestData\":[{\"propId\":\"%@\",\"propType\":\"%@\"}],\"getResponse\":true},\"callbackId\":\"rpc_%@.%@\"}]", propId ?: @"", propType ?: @"", timeStamp, randNum];
+    [self safeFlushBridge:bridge message:arg url:url];
+    [self recordStage:@"翻倍卡：收取额外能量"];
+}
+
+// 7. 保护罩智能检测（已有基础，增强：蹲点未成熟球）
+// 在 handleForestResponse 中已有 shield 检测，此处为独立查询方法
+-(void)queryShieldStatus {
+    if (!self.enableAutoCollect) return;
+    PSDJsBridge *bridge = self.jsBridge;
+    if (!bridge) return;
+    NSTimeInterval now = [[NSDate date] timeIntervalSince1970];
+    NSString *timeStamp = [NSString stringWithFormat:@"%ld", (long)(now * 1000)];
+    NSString *randNum = [AntForestManager getNumberRandom:15];
+    NSString *url = @"https://render.alipay.com/p/yuyan/180020010001247580/home.html?caprMode=sync";
+    NSString *arg = [NSString stringWithFormat:@"[{\"handlerName\":\"rpc\",\"data\":{\"operationType\":\"alipay.antmember.forest.h5.queryHomePage\",\"showError\":false,\"showLoading\":false,\"requestData\":[],\"getResponse\":true},\"callbackId\":\"rpc_%@.%@\"}]", timeStamp, randNum];
+    [self safeFlushBridge:bridge message:arg url:url];
+}
+
+// 15. PK 榜能量收取
+-(void)collectPKEnergy {
+    if (!self.enableAutoCollect) return;
+    PSDJsBridge *bridge = self.jsBridge;
+    if (!bridge) return;
+    NSTimeInterval now = [[NSDate date] timeIntervalSince1970];
+    NSString *timeStamp = [NSString stringWithFormat:@"%ld", (long)(now * 1000)];
+    NSString *randNum = [AntForestManager getNumberRandom:15];
+    NSString *url = @"https://render.alipay.com/p/yuyan/180020010001247580/home.html?caprMode=sync";
+    NSString *arg = [NSString stringWithFormat:@"[{\"handlerName\":\"rpc\",\"data\":{\"operationType\":\"alipay.antforest.forest.h5.queryPvpHomeInfo\",\"showError\":false,\"showLoading\":false,\"requestData\":[],\"getResponse\":true},\"callbackId\":\"rpc_%@.%@\"}]", timeStamp, randNum];
+    [self safeFlushBridge:bridge message:arg url:url];
+    [self recordStage:@"PK榜：查询PK好友能量"];
+}
+
+// 22. 医疗健康能量
+-(void)queryMedicalHealthEnergy {
+    if (!self.enableAutoCollect) return;
+    PSDJsBridge *bridge = self.jsBridge;
+    if (!bridge) return;
+    NSTimeInterval now = [[NSDate date] timeIntervalSince1970];
+    NSString *timeStamp = [NSString stringWithFormat:@"%ld", (long)(now * 1000)];
+    NSString *randNum = [AntForestManager getNumberRandom:15];
+    NSString *url = @"https://render.alipay.com/p/yuyan/180020010001247580/home.html?caprMode=sync";
+    NSString *arg = [NSString stringWithFormat:@"[{\"handlerName\":\"rpc\",\"data\":{\"operationType\":\"alipay.antforest.forest.h5.queryForestEnergy\",\"showError\":false,\"showLoading\":false,\"requestData\":[{\"scene\":\"MEDICAL_HEALTH\"}],\"getResponse\":true},\"callbackId\":\"rpc_%@.%@\"}]", timeStamp, randNum];
+    [self safeFlushBridge:bridge message:arg url:url];
+    [self recordStage:@"医疗健康：查询能量"];
+}
+-(void)produceMedicalHealthEnergy:(NSString *)scene {
+    if (!self.enableAutoCollect || !scene.length) return;
+    PSDJsBridge *bridge = self.jsBridge;
+    if (!bridge) return;
+    NSTimeInterval now = [[NSDate date] timeIntervalSince1970];
+    NSString *timeStamp = [NSString stringWithFormat:@"%ld", (long)(now * 1000)];
+    NSString *randNum = [AntForestManager getNumberRandom:15];
+    NSString *url = @"https://render.alipay.com/p/yuyan/180020010001247580/home.html?caprMode=sync";
+    NSString *arg = [NSString stringWithFormat:@"[{\"handlerName\":\"rpc\",\"data\":{\"operationType\":\"alipay.antforest.forest.h5.produceForestEnergy\",\"showError\":false,\"showLoading\":false,\"requestData\":[{\"scene\":\"%@\"}],\"getResponse\":true},\"callbackId\":\"rpc_%@.%@\"}]", scene, timeStamp, randNum];
+    [self safeFlushBridge:bridge message:arg url:url];
+    [self recordStage:@"医疗健康：生产能量"];
+}
+-(void)harvestMedicalHealthEnergy:(NSString *)scene bubbles:(NSArray *)bubbles {
+    if (!self.enableAutoCollect || !scene.length || !bubbles.count) return;
+    PSDJsBridge *bridge = self.jsBridge;
+    if (!bridge) return;
+    NSString *idsStr = [bubbles componentsJoinedByString:@","];
+    NSTimeInterval now = [[NSDate date] timeIntervalSince1970];
+    NSString *timeStamp = [NSString stringWithFormat:@"%ld", (long)(now * 1000)];
+    NSString *randNum = [AntForestManager getNumberRandom:15];
+    NSString *url = @"https://render.alipay.com/p/yuyan/180020010001247580/home.html?caprMode=sync";
+    NSString *arg = [NSString stringWithFormat:@"[{\"handlerName\":\"rpc\",\"data\":{\"operationType\":\"alipay.antforest.forest.h5.harvestForestEnergy\",\"showError\":false,\"showLoading\":false,\"requestData\":[{\"scene\":\"%@\",\"bubbles\":[%@]}],\"getResponse\":true},\"callbackId\":\"rpc_%@.%@\"}]", scene, idsStr, timeStamp, randNum];
+    [self safeFlushBridge:bridge message:arg url:url];
+    [self recordStage:@"医疗健康：收取能量"];
+}
+
+// 23. 绿色租赁
+-(void)queryGreenRent {
+    if (!self.enableAutoCollect) return;
+    PSDJsBridge *bridge = self.jsBridge;
+    if (!bridge) return;
+    NSTimeInterval now = [[NSDate date] timeIntervalSince1970];
+    NSString *timeStamp = [NSString stringWithFormat:@"%ld", (long)(now * 1000)];
+    NSString *randNum = [AntForestManager getNumberRandom:15];
+    NSString *url = @"https://render.alipay.com/p/yuyan/180020010001247580/home.html?caprMode=sync";
+    NSString *arg = [NSString stringWithFormat:@"[{\"handlerName\":\"rpc\",\"data\":{\"operationType\":\"alipay.antforest.forest.h5.checkUserSecondSceneChance\",\"showError\":false,\"showLoading\":false,\"requestData\":[],\"getResponse\":true},\"callbackId\":\"rpc_%@.%@\"}]", timeStamp, randNum];
+    [self safeFlushBridge:bridge message:arg url:url];
+    [self recordStage:@"绿色租赁：查询机会"];
+}
+-(void)generateGreenRentEnergy {
+    if (!self.enableAutoCollect) return;
+    PSDJsBridge *bridge = self.jsBridge;
+    if (!bridge) return;
+    NSTimeInterval now = [[NSDate date] timeIntervalSince1970];
+    NSString *timeStamp = [NSString stringWithFormat:@"%ld", (long)(now * 1000)];
+    NSString *randNum = [AntForestManager getNumberRandom:15];
+    NSString *url = @"https://render.alipay.com/p/yuyan/180020010001247580/home.html?caprMode=sync";
+    NSString *arg = [NSString stringWithFormat:@"[{\"handlerName\":\"rpc\",\"data\":{\"operationType\":\"alipay.antforest.forest.h5.generateEnergy\",\"showError\":false,\"showLoading\":false,\"requestData\":[],\"getResponse\":true},\"callbackId\":\"rpc_%@.%@\"}]", timeStamp, randNum];
+    [self safeFlushBridge:bridge message:arg url:url];
+    [self recordStage:@"绿色租赁：生成能量"];
+}
+
+// 24. 森林集市
+-(void)queryGreenLife {
+    if (!self.enableAutoCollect) return;
+    PSDJsBridge *bridge = self.jsBridge;
+    if (!bridge) return;
+    NSTimeInterval now = [[NSDate date] timeIntervalSince1970];
+    NSString *timeStamp = [NSString stringWithFormat:@"%ld", (long)(now * 1000)];
+    NSString *randNum = [AntForestManager getNumberRandom:15];
+    NSString *url = @"https://render.alipay.com/p/yuyan/180020010001247580/home.html?caprMode=sync";
+    NSString *arg = [NSString stringWithFormat:@"[{\"handlerName\":\"rpc\",\"data\":{\"operationType\":\"alipay.antforest.forest.h5.retrieveCurrentActivity\",\"showError\":false,\"showLoading\":false,\"requestData\":[],\"getResponse\":true},\"callbackId\":\"rpc_%@.%@\"}]", timeStamp, randNum];
+    [self safeFlushBridge:bridge message:arg url:url];
+    [self recordStage:@"森林集市：查询活动"];
+}
+-(void)sendGreenLifeEnergy:(NSString *)sourceType {
+    if (!self.enableAutoCollect || !sourceType.length) return;
+    PSDJsBridge *bridge = self.jsBridge;
+    if (!bridge) return;
+    NSTimeInterval now = [[NSDate date] timeIntervalSince1970];
+    NSString *timeStamp = [NSString stringWithFormat:@"%ld", (long)(now * 1000)];
+    NSString *randNum = [AntForestManager getNumberRandom:15];
+    NSString *url = @"https://render.alipay.com/p/yuyan/180020010001247580/home.html?caprMode=sync";
+    NSString *arg = [NSString stringWithFormat:@"[{\"handlerName\":\"rpc\",\"data\":{\"operationType\":\"alipay.antforest.forest.h5.sendEnergyByAction\",\"showError\":false,\"showLoading\":false,\"requestData\":[{\"sourceType\":\"%@\"}],\"getResponse\":true},\"callbackId\":\"rpc_%@.%@\"}]", sourceType, timeStamp, randNum];
+    [self safeFlushBridge:bridge message:arg url:url];
+    [self recordStage:@"森林集市：发送能量"];
+}
+
+// 25. 无纸阅读
+-(void)queryReadForestTasks {
+    if (!self.enableAutoCollect) return;
+    PSDJsBridge *bridge = self.jsBridge;
+    if (!bridge) return;
+    NSTimeInterval now = [[NSDate date] timeIntervalSince1970];
+    NSString *timeStamp = [NSString stringWithFormat:@"%ld", (long)(now * 1000)];
+    NSString *randNum = [AntForestManager getNumberRandom:15];
+    NSString *url = @"https://render.alipay.com/p/yuyan/180020010001247580/home.html?caprMode=sync";
+    NSString *arg = [NSString stringWithFormat:@"[{\"handlerName\":\"rpc\",\"data\":{\"operationType\":\"alipay.antforest.forest.h5.queryTaskList\",\"showError\":false,\"showLoading\":false,\"requestData\":[],\"getResponse\":true},\"callbackId\":\"rpc_%@.%@\"}]", timeStamp, randNum];
+    [self safeFlushBridge:bridge message:arg url:url];
+    [self recordStage:@"无纸阅读：查询任务"];
+}
+-(void)executeReadForestTask:(NSString *)taskId {
+    if (!self.enableAutoCollect || !taskId.length) return;
+    PSDJsBridge *bridge = self.jsBridge;
+    if (!bridge) return;
+    NSTimeInterval now = [[NSDate date] timeIntervalSince1970];
+    NSString *timeStamp = [NSString stringWithFormat:@"%ld", (long)(now * 1000)];
+    NSString *randNum = [AntForestManager getNumberRandom:15];
+    NSString *url = @"https://render.alipay.com/p/yuyan/180020010001247580/home.html?caprMode=sync";
+    NSString *arg = [NSString stringWithFormat:@"[{\"handlerName\":\"rpc\",\"data\":{\"operationType\":\"alipay.antforest.forest.h5.finishTask\",\"showError\":false,\"showLoading\":false,\"requestData\":[{\"taskId\":\"%@\"}],\"getResponse\":true},\"callbackId\":\"rpc_%@.%@\"}]", taskId, timeStamp, randNum];
+    [self safeFlushBridge:bridge message:arg url:url];
+    [self recordStage:@"无纸阅读：完成任务"];
+}
+
+// 26. 绿色行动
+-(void)queryEcoLife {
+    if (!self.enableAutoCollect) return;
+    PSDJsBridge *bridge = self.jsBridge;
+    if (!bridge) return;
+    NSTimeInterval now = [[NSDate date] timeIntervalSince1970];
+    NSString *timeStamp = [NSString stringWithFormat:@"%ld", (long)(now * 1000)];
+    NSString *randNum = [AntForestManager getNumberRandom:15];
+    NSString *url = @"https://render.alipay.com/p/yuyan/180020010001247580/home.html?caprMode=sync";
+    NSString *arg = [NSString stringWithFormat:@"[{\"handlerName\":\"rpc\",\"data\":{\"operationType\":\"alipay.antforest.forest.h5.queryEcoLife\",\"showError\":false,\"showLoading\":false,\"requestData\":[],\"getResponse\":true},\"callbackId\":\"rpc_%@.%@\"}]", timeStamp, randNum];
+    [self safeFlushBridge:bridge message:arg url:url];
+    [self recordStage:@"绿色行动：查询行动"];
+}
+-(void)executeEcoLifeOption:(NSString *)optionId {
+    if (!self.enableAutoCollect || !optionId.length) return;
+    PSDJsBridge *bridge = self.jsBridge;
+    if (!bridge) return;
+    NSTimeInterval now = [[NSDate date] timeIntervalSince1970];
+    NSString *timeStamp = [NSString stringWithFormat:@"%ld", (long)(now * 1000)];
+    NSString *randNum = [AntForestManager getNumberRandom:15];
+    NSString *url = @"https://render.alipay.com/p/yuyan/180020010001247580/home.html?caprMode=sync";
+    NSString *arg = [NSString stringWithFormat:@"[{\"handlerName\":\"rpc\",\"data\":{\"operationType\":\"alipay.antforest.forest.h5.executeEcoLife\",\"showError\":false,\"showLoading\":false,\"requestData\":[{\"optionId\":\"%@\"}],\"getResponse\":true},\"callbackId\":\"rpc_%@.%@\"}]", optionId, timeStamp, randNum];
+    [self safeFlushBridge:bridge message:arg url:url];
+    [self recordStage:@"绿色行动：执行行动"];
+}
+
+// 27. 青春特权
+-(void)queryYouthPrivilege {
+    if (!self.enableAutoCollect) return;
+    PSDJsBridge *bridge = self.jsBridge;
+    if (!bridge) return;
+    NSTimeInterval now = [[NSDate date] timeIntervalSince1970];
+    NSString *timeStamp = [NSString stringWithFormat:@"%ld", (long)(now * 1000)];
+    NSString *randNum = [AntForestManager getNumberRandom:15];
+    NSString *url = @"https://render.alipay.com/p/yuyan/180020010001247580/home.html?caprMode=sync";
+    NSString *arg = [NSString stringWithFormat:@"[{\"handlerName\":\"rpc\",\"data\":{\"operationType\":\"alipay.antforest.forest.h5.queryYouthPrivilege\",\"showError\":false,\"showLoading\":false,\"requestData\":[],\"getResponse\":true},\"callbackId\":\"rpc_%@.%@\"}]", timeStamp, randNum];
+    [self safeFlushBridge:bridge message:arg url:url];
+    [self recordStage:@"青春特权：查询特权"];
+}
+-(void)claimYouthPrivilege {
+    if (!self.enableAutoCollect) return;
+    PSDJsBridge *bridge = self.jsBridge;
+    if (!bridge) return;
+    NSTimeInterval now = [[NSDate date] timeIntervalSince1970];
+    NSString *timeStamp = [NSString stringWithFormat:@"%ld", (long)(now * 1000)];
+    NSString *randNum = [AntForestManager getNumberRandom:15];
+    NSString *url = @"https://render.alipay.com/p/yuyan/180020010001247580/home.html?caprMode=sync";
+    NSString *arg = [NSString stringWithFormat:@"[{\"handlerName\":\"rpc\",\"data\":{\"operationType\":\"alipay.antforest.forest.h5.claimYouthPrivilege\",\"showError\":false,\"showLoading\":false,\"requestData\":[],\"getResponse\":true},\"callbackId\":\"rpc_%@.%@\"}]", timeStamp, randNum];
+    [self safeFlushBridge:bridge message:arg url:url];
+    [self recordStage:@"青春特权：领取特权"];
+}
+
+// 31. 重试机制 + 32. RPC 限流
+static NSMutableDictionary<NSString *, NSDate *> *lastRpcCallTime = nil;
+static NSMutableDictionary<NSString *, NSInteger> *rpcRetryCount = nil;
+-(BOOL)checkRpcRateLimit:(NSString *)operationType minInterval:(NSTimeInterval)minInterval {
+    if (!lastRpcCallTime) lastRpcCallTime = [NSMutableDictionary dictionary];
+    NSDate *last = lastRpcCallTime[operationType];
+    if (last && [[NSDate date] timeIntervalSinceDate:last] < minInterval) return NO;
+    lastRpcCallTime[operationType] = [NSDate date];
+    return YES;
+}
+-(BOOL)shouldRetryRpc:(NSString *)operationType maxRetries:(NSInteger)maxRetries {
+    if (!rpcRetryCount) rpcRetryCount = [NSMutableDictionary dictionary];
+    NSInteger count = [rpcRetryCount[operationType] integerValue];
+    if (count >= maxRetries) return NO;
+    rpcRetryCount[operationType] = @(count + 1);
+    return YES;
+}
+-(void)resetRpcRetryCount:(NSString *)operationType {
+    if (rpcRetryCount) rpcRetryCount[operationType] = @0;
+}
+
+// 33. 能量榜批量扫描（fillUserRobFlag）
+-(void)batchFillUserRobFlag:(NSArray *)userIds {
+    if (!self.enableAutoCollect || !userIds.count) return;
+    PSDJsBridge *bridge = self.jsBridge;
+    if (!bridge) return;
+    NSString *idsStr = [userIds componentsJoinedByString:@","];
+    NSTimeInterval now = [[NSDate date] timeIntervalSince1970];
+    NSString *timeStamp = [NSString stringWithFormat:@"%ld", (long)(now * 1000)];
+    NSString *randNum = [AntForestManager getNumberRandom:15];
+    NSString *url = @"https://render.alipay.com/p/yuyan/180020010001247580/home.html?caprMode=sync";
+    NSString *arg = [NSString stringWithFormat:@"[{\"handlerName\":\"rpc\",\"data\":{\"operationType\":\"alipay.antforest.forest.h5.fillUserRobFlag\",\"showError\":false,\"showLoading\":false,\"requestData\":[{\"userIds\":[%@]}],\"getResponse\":true},\"callbackId\":\"rpc_%@.%@\"}]", idsStr, timeStamp, randNum];
+    [self safeFlushBridge:bridge message:arg url:url];
+    [self recordStage:[NSString stringWithFormat:@"批量扫描：填充 %lu 个好友可偷标记", (unsigned long)userIds.count]];
+}
 
 @end

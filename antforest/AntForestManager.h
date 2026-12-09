@@ -149,6 +149,26 @@ NS_ASSUME_NONNULL_BEGIN
 -(void)manorChickenChefCook:(NSString *)taskId;
 -(void)queryManorChickenDiary;
 -(void)doManorVideoTask;
+// ===== Sesame-GR 移植功能 =====
+-(NSTimeInterval)serverTimeOffset;
+-(void)collectBatchBubbles:(NSString *)uid bubbleIds:(NSArray *)bubbleIds;
+-(void)queryRobExpandEnergy;
+-(void)collectRobExpandEnergy:(NSString *)propId propType:(NSString *)propType;
+-(void)planMultiplierCardUsage;
+-(void)collectPKEnergy;
+-(void)queryMedicalHealthEnergy;
+-(void)produceMedicalHealthEnergy:(NSString *)scene;
+-(void)harvestMedicalHealthEnergy:(NSString *)scene bubbles:(NSArray *)bubbles;
+-(void)queryGreenRent;
+-(void)generateGreenRentEnergy;
+-(void)queryGreenLife;
+-(void)sendGreenLifeEnergy:(NSString *)sourceType;
+-(void)queryReadForestTasks;
+-(void)executeReadForestTask:(NSString *)taskId;
+-(void)queryEcoLife;
+-(void)executeEcoLifeOption:(NSString *)optionId;
+-(void)queryYouthPrivilege;
+-(void)claimYouthPrivilege;
 -(void)signManorDaily;
 -(void)answerManorClassroomQuestion;
 -(void)runManorTasks;
