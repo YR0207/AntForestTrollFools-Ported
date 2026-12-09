@@ -82,6 +82,9 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic) NSInteger lastManorFoodStockLimit; // 背包饲料存量上限
 @property (nonatomic, copy) NSString *lastManorManureCollectDate; // 最近一次收取小鸡肥料的日期
 @property (nonatomic) BOOL manorTaskPanelOpened; // 是否已打开领饲料面板
+@property (assign, nonatomic) BOOL enableAutoDodoTasks; // 神奇物种（DODO）自动任务
+@property (nonatomic, weak) id dodoBridge; // 神奇物种 H5 Bridge
+@property (nonatomic, copy) NSString *dodoH5Url; // 神奇物种当前 URL
 @property (atomic, assign) BOOL isScanRunning; // 扫描进行中独占锁
 @property (atomic, assign) NSTimeInterval lastScanStartTime; // 本轮扫描启动时间戳（用于超时熔断）
 @property (assign, nonatomic) int failedTimes; //未成功收取能量的次数
@@ -137,6 +140,7 @@ NS_ASSUME_NONNULL_BEGIN
 -(void)closeManorTaskPanelOnWebView;
 -(void)enterManorFarm;
 -(void)checkAndRunManorAutomations;
+-(void)queryDodoTaskListWithForce:(BOOL)force;
 -(void)manorSleep;
 -(void)manorWakeUp;
 -(void)recallManorChicken;
