@@ -17,9 +17,13 @@ jobs:
       - name: Build dylib
         run: make
 
+      - name: Read version from Makefile
+        id: version
+        run: echo "VERSION=$(grep '^VERSION :=' Makefile | sed 's/VERSION := //')" >> $GITHUB_OUTPUT
+
       - name: Upload dylib
         uses: actions/upload-artifact@v4
         with:
-          name: AntForestPort-v3.2.11.dylib
+          name: AntForestPort-${{ steps.version.outputs.VERSION }}.dylib
           path: build/*.dylib
           retention-days: 30
