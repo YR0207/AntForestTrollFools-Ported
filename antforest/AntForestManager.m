@@ -9185,7 +9185,7 @@ static NSMutableArray<NSNumber *> *serverTimeOffsetHistory = nil;
 
 // 31. 重试机制 + 32. RPC 限流
 static NSMutableDictionary<NSString *, NSDate *> *lastRpcCallTime = nil;
-static NSMutableDictionary<NSString *, NSInteger> *rpcRetryCount = nil;
+static NSMutableDictionary<NSString *, NSNumber *> *rpcRetryCount = nil;
 -(BOOL)checkRpcRateLimit:(NSString *)operationType minInterval:(NSTimeInterval)minInterval {
     if (!lastRpcCallTime) lastRpcCallTime = [NSMutableDictionary dictionary];
     NSDate *last = lastRpcCallTime[operationType];
