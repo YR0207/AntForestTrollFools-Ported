@@ -2412,6 +2412,9 @@ static void installEarnEnergyCollector(id controller) {
     return cell;
 }
 
+@end
+
+// ===== Sesame-GR 移植功能面板 =====
 
 @interface SesameGRForestPanel : UIViewController
 @end
@@ -2543,8 +2546,6 @@ static void installEarnEnergyCollector(id controller) {
         [AntForestManager.sharedInstance recordStage:[NSString stringWithFormat:@"%@已%@", stageName ?: @"功能", sender.on ? @"开启" : @"关闭"]];
     }
 }
-@end
-
 @end
 
 static void showLogPanel(UIButton *button) {
