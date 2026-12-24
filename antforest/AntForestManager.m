@@ -3362,19 +3362,10 @@ static NSMutableSet<NSString *> *sFarmAltAttemptedKeys = nil;
             [self queryAIFishTaskListWithForce:YES];
             [self claimAllVisibleAIFishRewardsOnWebView];
         }
-    } else if ([lowerUrl containsString:@"180020010001291350"] || [lowerUrl containsString:@"goldenbean"]) {
-        if (self.enableAutoGoldenBean) {
-            [self runGoldenBeanAutomationWithForce:NO];
-        }
     } else if ([lowerUrl containsString:@"180020010001263018"] || [lowerUrl containsString:@"farm"] || [lowerUrl containsString:@"orchard"]) {
         if (self.enableAutoFarmTasks) {
             [self queryFarmTaskListWithForce:YES];
             [self claimAllVisibleFarmRewardsOnWebView];
-        }
-        if (self.enableAutoGoldenBean) {
-            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(3.0 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-                [self runGoldenBeanAutomationWithForce:NO];
-            });
         }
     } else if ([lowerUrl containsString:@"2021003115672468"] || [lowerUrl containsString:@"ocean"]) {
         if (self.enableAutoOceanTasks) {
@@ -11291,12 +11282,6 @@ static BOOL oceanPlanLoggedThisRound = NO;
                     [[AntForestManager sharedInstance] queryMyBubbles];
                 });
             }
-            // 蚂蚁庄园拥有独立风控状态（isManorRiskRestricted），森林好友冷却期间仍正常照看喂小鸡与雇佣好友
-            if (self.enableAutoManor && !isEnergyPriorityQuietWindow() && !isManorRiskRestricted()) {
-                dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(2.0 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-                    [self runManorBackgroundMonitor];
-                });
-            }
             return;
         }
         
@@ -11514,31 +11499,6 @@ static BOOL oceanPlanLoggedThisRound = NO;
                         [self runBackgroundEcoLifeWithForce:YES];
                     }];
                 }
-                // 蚂蚁庄园独立走专属 RPC（不占用 vitalityTaskQueue），提前调度确保真后台每次都能稳定触发喂食/雇佣/小课堂
-                if (self.enableAutoManor) {
-                    [steps addObject:^{
-                        [self checkAndRunManorAutomations];
-                    }];
-                    // 蚂蚁庄园装扮抽抽乐作为紧随其后的独立串行步骤：先日常池（含新解锁任务复刷），彻底结束后再 IP 池，绝不与其他模块交错
-                    [steps addObject:^{
-                        [self runManorDrawMachineBackground];
-                    }];
-                }
-            } else if (runMode == 1 && self.enableAutoManor && sManorSkippedInRound1 && !isManorRiskRestricted()) {
-                // 若首轮期间庄园恰巧在风控冷却中而跳过，补漏时自动补跑一次庄园日常与装扮抽抽乐
-                sManorSkippedInRound1 = NO;
-                [steps addObject:^{
-                    [self checkAndRunManorAutomations];
-                }];
-                [steps addObject:^{
-                    [self runManorDrawMachineBackground];
-                }];
-            }
-            // 金豆夺宝安排在芭芭农场之前：零消耗先攒支金豆，紧接着芭芭农场直接解锁抽抽乐攒豆档位与抽奖闭环
-            if (self.enableAutoGoldenBean) {
-                [steps addObject:^{
-                    [self runGoldenBeanAutomationWithForce:YES];
-                }];
             }
             // 芭芭农场提前至蚂蚁庄园后优先调度，避免排在最后被绿洲乐园/海洋长耗时任务挤占
             if (self.enableAutoFarmTasks) {
@@ -11751,10 +11711,6 @@ static BOOL oceanPlanLoggedThisRound = NO;
                 double postDelay = strongSelf.enableAutoCollect ? 6.0 : 1.5;
                 dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(postDelay * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
                     if (![strongSelf hasAnyAutomationEnabled] || isEnergyPriorityQuietWindow()) return;
-                    // 蚂蚁庄园独立于森林好友风控冷却，只要庄园自身未受限即正常照看喂食/雇佣
-                    if (strongSelf.enableAutoManor && !isManorRiskRestricted()) {
-                        [strongSelf runManorBackgroundMonitor];
-                    }
                     if (isForestFriendRestricted()) return;
                     if (strongSelf.enableCleanOcean) {
                         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
@@ -12141,12 +12097,6 @@ static BOOL oceanPlanLoggedThisRound = NO;
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.2 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
             if ([self hasAnyAutomationEnabled] && !isForestFriendRestricted()) {
                 [self autoCollectBubbles];
-            }
-        });
-    } else if (hadManor && self.enableAutoManor) {
-        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.2 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-            if (self.enableAutoManor && !isManorRiskRestricted()) {
-                [self checkAndRunManorAutomations];
             }
         });
     }
@@ -12750,9 +12700,6 @@ static BOOL oceanPlanLoggedThisRound = NO;
                                     (!respId.length && (nowRoute - sGbPendingTaskAwardAt < 8.0) && resData[@"incAwardCount"] != nil) ||
                                     (!respId.length && (nowRoute - sGbPendingFortuneAt < 10.0) && resData[@"beanDelta"] != nil) ||
                                     (!respId.length && (nowRoute - sGbPendingSignAt < 10.0) && !resData[@"drawActivity"] && !resData[@"drawAsset"] && !resData[@"times"] && !resData[@"taskList"] && !resData[@"taskInfoList"] && !resData[@"bubbles"]));
-            if (isGoldenBeanResp) {
-                [self handleGoldenBeanResponse:dict respId:respId];
-            }
             NSDictionary *extDataOuter = [resData[@"data"] isKindOfClass:NSDictionary.class] ? resData[@"data"] : nil;
             NSDictionary *extDataInner = [extDataOuter[@"extraData"] isKindOfClass:NSDictionary.class] ? extDataOuter[@"extraData"] : nil;
             BOOL isFarmExtrasResp = !isForestDrawResp && !isManorPayloadEarly && !isGoldenBeanResp && !isFarmSupportAgriResp && (
@@ -12864,8 +12811,6 @@ static BOOL oceanPlanLoggedThisRound = NO;
                 if (self.enableAutoFarmTasks && !isGoldenBeanResp && !isFarmSupportAgriResp && !isFarmExtrasResp && (isExplicitFarmPayload || (!isForestOp && isFarmOp))) {
                     [self handleFarmResponse:dict ?: resData];
                 }
-            } else if (self.enableAutoManor && isManorPayload) {
-                [self handleManorResponse:dict ?: resData];
             }
             
             // 自动识别本人ID（严格校验 NSDictionary 类型，避免能量雨等接口返回数字型 userEnergy 触发异常）

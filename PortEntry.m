@@ -1511,24 +1511,6 @@ static void portViewDidAppear(id self, SEL _cmd, BOOL animated) {
             });
         }
     }
-    if (isGoldenBeanURL(url)) {
-        id bridge = rewardBridgeFromController(self) ?: forestBridgeFromController(self);
-        if (bridge && [bridge respondsToSelector:@selector(_doFlushMessageQueue:url:)]) {
-            manager.goldenBeanBridge = bridge;
-            manager.goldenBeanH5Url = url.absoluteString;
-        }
-        if (manager.enableAutoGoldenBean) {
-            static NSTimeInterval sLastGbEntryLogAt = 0;
-            NSTimeInterval nowGbEntry = [[NSDate date] timeIntervalSince1970];
-            if (nowGbEntry - sLastGbEntryLogAt >= 15.0) {
-                sLastGbEntryLogAt = nowGbEntry;
-                [manager recordStage:@"金豆夺宝：进入金豆夺宝，已就绪 Bridge，开始自动攒豆与挖矿..."];
-            }
-            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(800 * NSEC_PER_MSEC)), dispatch_get_main_queue(), ^{
-                [manager runGoldenBeanAutomationWithForce:YES];
-            });
-        }
-    }
     if (isFarmURL(url)) {
         id bridge = rewardBridgeFromController(self) ?: forestBridgeFromController(self);
         if (bridge && [bridge respondsToSelector:@selector(_doFlushMessageQueue:url:)]) {
@@ -1544,24 +1526,6 @@ static void portViewDidAppear(id self, SEL _cmd, BOOL animated) {
                 [manager claimAllVisibleFarmRewardsOnWebView];
             });
         }
-        if (manager.enableAutoGoldenBean) {
-            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(2500 * NSEC_PER_MSEC)), dispatch_get_main_queue(), ^{
-                [manager runGoldenBeanAutomationWithForce:NO];
-            });
-        }
-    }
-    if ([AntForestManager isManorURL:url] && manager.enableAutoManor) {
-        id bridge = rewardBridgeFromController(self) ?: forestBridgeFromController(self);
-        if (bridge && [bridge respondsToSelector:@selector(_doFlushMessageQueue:url:)]) {
-            if (manager.manorBridge != bridge) {
-                manager.manorBridge = bridge;
-                manager.manorH5Url = url.absoluteString;
-                [manager recordStage:@"蚂蚁庄园：进入庄园，已就绪 Bridge，开始自动体检与任务调度..."];
-            }
-        }
-        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(500 * NSEC_PER_MSEC)), dispatch_get_main_queue(), ^{
-            [manager checkAndRunManorAutomations];
-        });
     }
 }
 
@@ -2089,11 +2053,6 @@ static id portTransformResponseData(id self, SEL _cmd, id value) {
                         [manager claimAllVisibleFarmRewardsOnWebView];
                     });
                 }
-                if (manager.enableAutoGoldenBean) {
-                    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(3000 * NSEC_PER_MSEC)), dispatch_get_main_queue(), ^{
-                        [manager runGoldenBeanAutomationWithForce:NO];
-                    });
-                }
             }
             NSString *gbCbId = [NSString stringWithFormat:@"%@", dict[@"responseId"] ?: (dict[@"callbackId"] ?: @"")];
             BOOL isGbTaskListPayload = NO;
@@ -2123,18 +2082,6 @@ static id portTransformResponseData(id self, SEL _cmd, id value) {
             if (!isGbPayload) {
                 [manager handleFarmResponse:dict ?: resData];
             }
-        }
-        if (isManor && manager.enableAutoManor) {
-            // ManorProbe-RPC-REQ: 庄园自动化由 handleManorResponse 与静默 RPC 驱动
-            BOOL isFirstBind = (manager.manorBridge != self);
-            if (isFirstBind) {
-                manager.manorBridge = self;
-                [manager recordStage:@"蚂蚁庄园 · 已绑定庄园 H5 Bridge"];
-                dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(500 * NSEC_PER_MSEC)), dispatch_get_main_queue(), ^{
-                    [manager checkAndRunManorAutomations];
-                });
-            }
-            [manager handleManorResponse:dict ?: resData];
         }
         if (ctrlUrl && isDodoURL(ctrlUrl) && self != manager.jsBridge) {
             if (manager.dodoBridge != self) {
