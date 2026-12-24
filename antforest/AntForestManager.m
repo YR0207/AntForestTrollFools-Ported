@@ -43,6 +43,20 @@ AF_LOCK_BOOL(enableAutoManor, setEnableAutoManor, NO)
 AF_LOCK_BOOL(enableAutoEcoLife, setEnableAutoEcoLife, NO)
 #undef AF_LOCK_BOOL
 
+// 仅农场裁剪：金豆/庄园模块已物理移除，为共用回包与调度分支保留零值占位，避免悬空引用
+static BOOL sManorDrawRunning = NO;
+static BOOL sGbRunning = NO;
+static BOOL sGbMinerTrialActive = NO;
+static NSTimeInterval sLastManorHireScanTime = 0;
+static NSTimeInterval sGbPendingHomeVisitAt = 0;
+static NSTimeInterval sGbPendingSignAt = 0;
+static NSTimeInterval sGbPendingFortuneAt = 0;
+static NSTimeInterval sGbPendingEggDrawAt = 0;
+static NSTimeInterval sGbPendingMinerTrialAt = 0;
+static NSTimeInterval sGbPendingTaskFinishAt = 0;
+static NSTimeInterval sGbPendingTaskAwardAt = 0;
+static BOOL afIsGoldenBeanTaskList(NSArray *arr) { (void)arr; return NO; }
+
 static AntForestManager *afm = nil;
 static NSDate *lastCollectStartedAt = nil;
 static NSString *lastScheduledMinute = nil;
