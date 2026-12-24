@@ -14,9 +14,7 @@
 #endif
 
 // 仅农场模式：设为 1 时只启用芭芭农场模块，其余模块在初始化、页面动作、回包分流与调度入口全部禁用。
-#ifndef AF_ONLY_FARM_MODE
 #define AF_ONLY_FARM_MODE 1
-#endif
 
 NS_ASSUME_NONNULL_BEGIN
 
