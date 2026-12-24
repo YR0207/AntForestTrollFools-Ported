@@ -162,22 +162,6 @@ NS_ASSUME_NONNULL_BEGIN
 -(void)claimAllVisibleRewardTaskRewardsOnWebView;
 +(BOOL)isManorURL:(NSURL *)url;
 +(BOOL)isManorResponse:(id)value;
--(void)handleManorResponse:(NSDictionary *)dict;
--(void)queryManorTaskList;
--(void)handleManorTaskList:(NSArray *)taskList;
--(void)finishManorTask:(NSString *)taskType sceneCode:(NSString *)sceneCode taskTitle:(NSString *)title;
--(void)receiveManorTaskAward:(NSString *)taskType sceneCode:(NSString *)sceneCode taskTitle:(NSString *)title awardName:(NSString *)awardName;
--(void)executeManorScriptOnWebView:(NSString *)js;
--(void)openManorTaskPanelOnWebView;
--(void)closeManorTaskPanelOnWebView;
--(void)enterManorFarm;
--(void)checkAndRunManorAutomations;
--(void)runManorBackgroundMonitor;
--(void)signManorDaily;
--(void)answerManorClassroomQuestion;
--(void)runManorTasks;
--(void)feedManorChicken;
--(void)collectManorChickenManure;
 
 -(void)queryTotalRank;
 -(void)queryRobFlag:(NSString*)uids;
@@ -221,12 +205,10 @@ NS_ASSUME_NONNULL_BEGIN
 -(void)handleFarmSupportAgriResponse:(NSDictionary *)dict respId:(NSString *)respId;
 -(void)runFarmOrchardDrawCheck;
 -(void)runFarmOrchardDrawCheckForce:(BOOL)force;
--(void)runGoldenBeanAutomationWithForce:(BOOL)force;
 -(BOOL)isForestRiskCooldownActive;
 -(NSTimeInterval)forestRiskCooldownUntil;
 -(NSString *)forestRiskCooldownStatusText;
 -(void)clearForestRiskCooldownManually;
--(void)handleGoldenBeanResponse:(NSDictionary *)dict respId:(NSString *)respId;
 -(void)handleFarmExtrasResponse:(NSDictionary *)dict respId:(NSString *)respId;
 -(void)handleThirdPartyCallAppSchemaResponse:(NSDictionary *)dict respId:(NSString *)respId;
 -(void)handleGameComponentPrizeResponse:(NSDictionary *)dict respId:(NSString *)respId;
