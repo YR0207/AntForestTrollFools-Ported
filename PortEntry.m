@@ -1239,6 +1239,512 @@ static void portViewDidLoad(id self, SEL _cmd) {
     }
 }
 
+#pragma mark - 仅农场模式：运行日志控制台与悬浮入口按钮
+
+@interface AntForestLogPanel : UIViewController <UITableViewDataSource>
+@property (nonatomic, strong) UITableView *tableView;
+@property (nonatomic, strong) UILabel *todayLabel;
+@property (nonatomic, strong) UILabel *totalLabel;
+@property (nonatomic, strong) UILabel *statusLabel;
+@end
+
+@implementation AntForestLogPanel
+
+- (void)viewDidLoad {
+    [super viewDidLoad];
+    self.view.backgroundColor = [UIColor colorWithRed:0.97 green:0.98 blue:0.99 alpha:1.0];
+
+    UIView *grabber = [[UIView alloc] init];
+    grabber.backgroundColor = [UIColor systemGray3Color];
+    grabber.layer.cornerRadius = 3;
+    grabber.translatesAutoresizingMaskIntoConstraints = NO;
+
+    UIView *titleIcon = [self iconWithName:@"leaf.fill" size:22];
+    titleIcon.translatesAutoresizingMaskIntoConstraints = NO;
+    UILabel *title = [[UILabel alloc] init];
+    title.text = @"芭芭农场 · 运行日志";
+    title.font = [UIFont boldSystemFontOfSize:22];
+    title.textColor = [UIColor colorWithRed:0.09 green:0.23 blue:0.16 alpha:1.0];
+    title.translatesAutoresizingMaskIntoConstraints = NO;
+
+    UIButton *copyButton = [self topBarButtonWithIcon:@"doc.on.doc.fill" action:@selector(copyDiagnosticLogs:) accessibilityLabel:@"复制日志"];
+    UIButton *clearButton = [self topBarButtonWithIcon:@"trash.fill" action:@selector(clearLogs) accessibilityLabel:@"清空日志"];
+
+    UIStackView *stats = [[UIStackView alloc] init];
+    stats.axis = UILayoutConstraintAxisHorizontal;
+    stats.distribution = UIStackViewDistributionFill;
+    stats.alignment = UIStackViewAlignmentCenter;
+    stats.translatesAutoresizingMaskIntoConstraints = NO;
+    self.todayLabel = [self statLabelWithPrefix:@"今日\n"];
+    self.totalLabel = [self statLabelWithPrefix:@"累计\n"];
+    UIStackView *todayStat = [self statWithIcon:@"tray.full.fill" label:self.todayLabel];
+    UIStackView *totalStat = [self statWithIcon:@"house.fill" label:self.totalLabel];
+    totalStat.layoutMargins = UIEdgeInsetsMake(0, 20, 0, 0);
+    totalStat.layoutMarginsRelativeArrangement = YES;
+    UIView *statsDivider = [[UIView alloc] init];
+    statsDivider.backgroundColor = [UIColor systemGray5Color];
+    [statsDivider.widthAnchor constraintEqualToConstant:1].active = YES;
+    [statsDivider.heightAnchor constraintEqualToConstant:44].active = YES;
+    [stats addArrangedSubview:todayStat];
+    [stats addArrangedSubview:statsDivider];
+    [stats addArrangedSubview:totalStat];
+    [todayStat.widthAnchor constraintEqualToAnchor:totalStat.widthAnchor].active = YES;
+
+    UIView *card = [[UIView alloc] init];
+    card.backgroundColor = [UIColor whiteColor];
+    card.layer.cornerRadius = 20;
+    card.layer.borderWidth = 1;
+    card.layer.borderColor = [UIColor systemGray5Color].CGColor;
+    card.translatesAutoresizingMaskIntoConstraints = NO;
+
+    UIView *farmIcon = [self iconWithName:@"leaf.fill" size:24];
+    UILabel *farmLabel = [[UILabel alloc] init];
+    farmLabel.text = @"芭芭农场做任务集肥料";
+    farmLabel.font = [UIFont systemFontOfSize:16 weight:UIFontWeightSemibold];
+    farmLabel.textColor = UIColor.labelColor;
+    UILabel *farmDetail = [[UILabel alloc] init];
+    farmDetail.text = @"动态任务与隐藏玩法自动巡检（其余模块已禁用）";
+    farmDetail.font = [UIFont systemFontOfSize:12];
+    farmDetail.textColor = UIColor.secondaryLabelColor;
+    farmDetail.adjustsFontSizeToFitWidth = YES;
+    farmDetail.minimumScaleFactor = 0.8;
+    UIStackView *farmText = [[UIStackView alloc] initWithArrangedSubviews:@[farmLabel, farmDetail]];
+    farmText.axis = UILayoutConstraintAxisVertical;
+    farmText.spacing = 3;
+    UIStackView *farmLeading = [[UIStackView alloc] initWithArrangedSubviews:@[farmIcon, farmText]];
+    farmLeading.spacing = 10;
+    farmLeading.alignment = UIStackViewAlignmentCenter;
+    self.statusLabel = [[UILabel alloc] init];
+    self.statusLabel.text = @"已开启";
+    self.statusLabel.font = [UIFont systemFontOfSize:12 weight:UIFontWeightMedium];
+    self.statusLabel.textColor = [UIColor colorWithRed:0.07 green:0.31 blue:0.18 alpha:1.0];
+    UIStackView *farmRow = [[UIStackView alloc] initWithArrangedSubviews:@[farmLeading, self.statusLabel]];
+    farmRow.alignment = UIStackViewAlignmentCenter;
+    farmRow.distribution = UIStackViewDistributionEqualSpacing;
+    farmRow.translatesAutoresizingMaskIntoConstraints = NO;
+
+    self.tableView = [[UITableView alloc] initWithFrame:CGRectZero style:UITableViewStylePlain];
+    self.tableView.dataSource = self;
+    self.tableView.rowHeight = UITableViewAutomaticDimension;
+    self.tableView.estimatedRowHeight = 60;
+    self.tableView.backgroundColor = [UIColor clearColor];
+    self.tableView.separatorColor = [UIColor systemGray5Color];
+    self.tableView.separatorInset = UIEdgeInsetsMake(0, 20, 0, 20);
+    self.tableView.translatesAutoresizingMaskIntoConstraints = NO;
+
+    UILabel *versionLabel = [[UILabel alloc] init];
+    versionLabel.text = @"AntForestPort v3.3.3 · 仅农场版";
+    versionLabel.font = [UIFont systemFontOfSize:11 weight:UIFontWeightRegular];
+    versionLabel.textColor = [UIColor systemGray2Color];
+    versionLabel.textAlignment = NSTextAlignmentCenter;
+    versionLabel.translatesAutoresizingMaskIntoConstraints = NO;
+
+    [self.view addSubview:grabber];
+    [self.view addSubview:titleIcon];
+    [self.view addSubview:title];
+    [self.view addSubview:copyButton];
+    [self.view addSubview:clearButton];
+    [self.view addSubview:stats];
+    [self.view addSubview:card];
+    [self.view addSubview:self.tableView];
+    [self.view addSubview:versionLabel];
+    [card addSubview:farmRow];
+
+    [NSLayoutConstraint activateConstraints:@[
+        [grabber.topAnchor constraintEqualToAnchor:self.view.topAnchor constant:10],
+        [grabber.centerXAnchor constraintEqualToAnchor:self.view.centerXAnchor],
+        [grabber.widthAnchor constraintEqualToConstant:44], [grabber.heightAnchor constraintEqualToConstant:6],
+        [titleIcon.leadingAnchor constraintEqualToAnchor:self.view.leadingAnchor constant:24],
+        [titleIcon.centerYAnchor constraintEqualToAnchor:title.centerYAnchor],
+        [titleIcon.widthAnchor constraintEqualToConstant:30], [titleIcon.heightAnchor constraintEqualToConstant:30],
+        [title.topAnchor constraintEqualToAnchor:grabber.bottomAnchor constant:12],
+        [title.leadingAnchor constraintEqualToAnchor:titleIcon.trailingAnchor constant:10],
+        [title.trailingAnchor constraintLessThanOrEqualToAnchor:copyButton.leadingAnchor constant:-10],
+        [copyButton.trailingAnchor constraintEqualToAnchor:clearButton.leadingAnchor constant:-8],
+        [copyButton.centerYAnchor constraintEqualToAnchor:title.centerYAnchor],
+        [clearButton.trailingAnchor constraintEqualToAnchor:self.view.trailingAnchor constant:-20],
+        [clearButton.centerYAnchor constraintEqualToAnchor:title.centerYAnchor],
+        [stats.topAnchor constraintEqualToAnchor:title.bottomAnchor constant:12],
+        [stats.leadingAnchor constraintEqualToAnchor:self.view.leadingAnchor constant:24],
+        [stats.trailingAnchor constraintEqualToAnchor:self.view.trailingAnchor constant:-24],
+        [card.topAnchor constraintEqualToAnchor:stats.bottomAnchor constant:12],
+        [card.leadingAnchor constraintEqualToAnchor:self.view.leadingAnchor constant:16],
+        [card.trailingAnchor constraintEqualToAnchor:self.view.trailingAnchor constant:-16],
+        [farmRow.topAnchor constraintEqualToAnchor:card.topAnchor constant:10],
+        [farmRow.leadingAnchor constraintEqualToAnchor:card.leadingAnchor constant:16],
+        [farmRow.trailingAnchor constraintEqualToAnchor:card.trailingAnchor constant:-16],
+        [card.bottomAnchor constraintEqualToAnchor:farmRow.bottomAnchor constant:10],
+        [self.tableView.topAnchor constraintEqualToAnchor:card.bottomAnchor constant:8],
+        [self.tableView.leadingAnchor constraintEqualToAnchor:self.view.leadingAnchor constant:16],
+        [self.tableView.trailingAnchor constraintEqualToAnchor:self.view.trailingAnchor constant:-16],
+        [self.tableView.bottomAnchor constraintEqualToAnchor:versionLabel.topAnchor constant:-4],
+        [versionLabel.centerXAnchor constraintEqualToAnchor:self.view.centerXAnchor],
+        [versionLabel.heightAnchor constraintEqualToConstant:24],
+        [versionLabel.bottomAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.bottomAnchor constant:-2],
+    ]];
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(onLogUpdated) name:@"LogUpdated" object:nil];
+    [self refresh];
+}
+
+- (UIView *)iconWithName:(NSString *)name size:(CGFloat)size {
+    UIImageView *imageView = [[UIImageView alloc] initWithImage:[UIImage systemImageNamed:name]];
+    imageView.tintColor = [UIColor colorWithRed:0.07 green:0.31 blue:0.18 alpha:1.0];
+    imageView.contentMode = UIViewContentModeScaleAspectFit;
+    if (size <= 26) {
+        UIView *badge = [[UIView alloc] initWithFrame:CGRectMake(0, 0, 30, 30)];
+        badge.backgroundColor = [UIColor colorWithRed:0.90 green:0.95 blue:0.91 alpha:1.0];
+        badge.layer.cornerRadius = 15;
+        imageView.frame = CGRectMake(8, 8, 14, 14);
+        [badge addSubview:imageView];
+        [badge.widthAnchor constraintEqualToConstant:30].active = YES;
+        [badge.heightAnchor constraintEqualToConstant:30].active = YES;
+        return badge;
+    }
+    return imageView;
+}
+
+- (UIButton *)topBarButtonWithIcon:(NSString *)iconName action:(SEL)action accessibilityLabel:(NSString *)label {
+    UIButton *btn = [UIButton buttonWithType:UIButtonTypeSystem];
+    UIImageSymbolConfiguration *config = [UIImageSymbolConfiguration configurationWithPointSize:14 weight:UIImageSymbolWeightSemibold];
+    UIImage *img = [UIImage systemImageNamed:iconName withConfiguration:config];
+    [btn setImage:img forState:UIControlStateNormal];
+    btn.tintColor = [UIColor colorWithRed:0.07 green:0.31 blue:0.18 alpha:1.0];
+    btn.backgroundColor = [UIColor colorWithRed:0.07 green:0.31 blue:0.18 alpha:0.08];
+    btn.layer.cornerRadius = 17;
+    btn.layer.masksToBounds = YES;
+    btn.accessibilityLabel = label;
+    if (action) [btn addTarget:self action:action forControlEvents:UIControlEventTouchUpInside];
+    btn.translatesAutoresizingMaskIntoConstraints = NO;
+    [btn.widthAnchor constraintEqualToConstant:34].active = YES;
+    [btn.heightAnchor constraintEqualToConstant:34].active = YES;
+    return btn;
+}
+
+- (UILabel *)statLabelWithPrefix:(NSString *)prefix {
+    UILabel *label = [[UILabel alloc] init];
+    label.numberOfLines = 2;
+    label.font = [UIFont monospacedDigitSystemFontOfSize:18 weight:UIFontWeightBold];
+    label.adjustsFontSizeToFitWidth = YES;
+    label.minimumScaleFactor = 0.72;
+    label.textColor = [UIColor colorWithRed:0.09 green:0.23 blue:0.16 alpha:1.0];
+    return label;
+}
+
+- (UIStackView *)statWithIcon:(NSString *)icon label:(UILabel *)label {
+    UIView *badge = [self iconWithName:icon size:24];
+    UIStackView *stack = [[UIStackView alloc] initWithArrangedSubviews:@[badge, label]];
+    stack.spacing = 8;
+    stack.alignment = UIStackViewAlignmentCenter;
+    return stack;
+}
+
+- (void)onLogUpdated {
+    [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(refresh) object:nil];
+    [self performSelector:@selector(refresh) withObject:nil afterDelay:0.15];
+}
+
+- (void)refresh {
+    AntForestManager *manager = [AntForestManager sharedInstance];
+    [manager checkAndResetTodayEnergyIfNeeded];
+    self.todayLabel.text = [NSString stringWithFormat:@"今日\n%ld g", (long)manager.todayCollectedEnergy];
+    if (manager.totalCollectedEnergy >= 1000) {
+        self.totalLabel.text = [NSString stringWithFormat:@"累计\n%.2f kg", manager.totalCollectedEnergy / 1000.0];
+    } else {
+        self.totalLabel.text = [NSString stringWithFormat:@"累计\n%ld g", (long)manager.totalCollectedEnergy];
+    }
+    [self.tableView reloadData];
+}
+- (void)clearLogs {
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"清理选项" message:@"请选择您需要执行的清理操作：" preferredStyle:UIAlertControllerStyleActionSheet];
+
+    [alert addAction:[UIAlertAction actionWithTitle:@"仅清空运行日志（保留今日/累计克数）" style:UIAlertActionStyleDefault handler:^(UIAlertAction * _Nonnull action) {
+        AntForestManager *manager = [AntForestManager sharedInstance];
+        [manager.logRecord removeAllObjects];
+        [[NSUserDefaults standardUserDefaults] removeObjectForKey:@"logRecord"];
+        [manager clearProbeLogs];
+        [self refresh];
+    }]];
+
+    [alert addAction:[UIAlertAction actionWithTitle:@"清空日志并重置能量统计克数" style:UIAlertActionStyleDestructive handler:^(UIAlertAction * _Nonnull action) {
+        AntForestManager *manager = [AntForestManager sharedInstance];
+        [manager.logRecord removeAllObjects];
+        [[NSUserDefaults standardUserDefaults] removeObjectForKey:@"logRecord"];
+        [manager clearProbeLogs];
+        manager.todayCollectedEnergy = 0;
+        manager.totalCollectedEnergy = 0;
+        [[NSUserDefaults standardUserDefaults] setInteger:0 forKey:@"todayCollectedEnergy"];
+        [[NSUserDefaults standardUserDefaults] setInteger:0 forKey:@"totalCollectedEnergy"];
+        [self refresh];
+    }]];
+
+    [alert addAction:[UIAlertAction actionWithTitle:@"取消" style:UIAlertActionStyleCancel handler:nil]];
+
+    if (alert.popoverPresentationController) {
+        alert.popoverPresentationController.sourceView = self.view;
+        alert.popoverPresentationController.sourceRect = CGRectMake(self.view.bounds.size.width / 2, self.view.bounds.size.height / 2, 1, 1);
+    }
+
+    [self presentViewController:alert animated:YES completion:nil];
+}
+
+- (void)copyDiagnosticLogs:(UIButton *)sender {
+    AntForestManager *manager = AntForestManager.sharedInstance;
+    [manager checkAndResetTodayEnergyIfNeeded];
+    NSArray *logs = manager.logRecord.reverseObjectEnumerator.allObjects;
+    NSPredicate *predicate = [NSPredicate predicateWithBlock:^BOOL(NSString *log, __unused NSDictionary *bindings) {
+        return log.length > 0 && ![log containsString:@"[Diag]"] && ![log containsString:@"诊断 ·"];
+    }];
+    NSArray *records = [logs filteredArrayUsingPredicate:predicate];
+    NSString *header = [NSString stringWithFormat:@"AntForestPort 仅农场版运行日志（v3.3.3）\n导出时间：%@\n配置：芭芭农场做任务集肥料=%@，后台循环=%@，循环间隔=%ld 秒，收取节奏=%@\n统计：今日=%ld g，累计=%ld g，日志条目=%lu\n\n",
+                        getCurrentDateTimeString(), manager.enableAutoFarmTasks ? @"开" : @"关", manager.enableBackgroundLoop ? @"开" : @"关", (long)manager.collectInterval, (manager.collectSpeedMode == 2 ? @"极速" : (manager.collectSpeedMode == 1 ? @"均衡" : @"安全")), (long)manager.todayCollectedEnergy, (long)manager.totalCollectedEnergy, (unsigned long)records.count];
+    NSMutableString *fullOutput = [NSMutableString stringWithString:header];
+    if (records.count) {
+        [fullOutput appendString:[records componentsJoinedByString:@"\n\n"]];
+    } else {
+        [fullOutput appendString:@"没有常规运行日志\n"];
+    }
+
+    NSArray *probes = manager.probeRecords;
+    if (probes.count) {
+        [fullOutput appendFormat:@"\n\n========================================\n📋 抓包探针数据（共 %lu 条）\n========================================\n\n", (unsigned long)probes.count];
+        [fullOutput appendString:[probes componentsJoinedByString:@"\n\n"]];
+    }
+
+    UIPasteboard.generalPasteboard.string = fullOutput;
+    [sender setImage:[UIImage systemImageNamed:@"checkmark"] forState:UIControlStateNormal];
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(2 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        [sender setImage:[UIImage systemImageNamed:@"doc.on.doc"] forState:UIControlStateNormal];
+    });
+}
+
+- (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section {
+    return ((AntForestManager *)[AntForestManager sharedInstance]).logRecord.count;
+}
+
+- (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath {
+    static NSString *identifier = @"LogCell";
+    UITableViewCell *cell = [tableView dequeueReusableCellWithIdentifier:identifier];
+    UIImageView *icon;
+    UILabel *label;
+    if (!cell) {
+        cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleDefault reuseIdentifier:identifier];
+        cell.selectionStyle = UITableViewCellSelectionStyleNone;
+        icon = [[UIImageView alloc] initWithImage:[UIImage systemImageNamed:@"checkmark.circle.fill"]];
+        icon.tag = 1;
+        icon.tintColor = [UIColor colorWithRed:0.07 green:0.31 blue:0.18 alpha:1.0];
+        icon.translatesAutoresizingMaskIntoConstraints = NO;
+        label = [[UILabel alloc] init];
+        label.tag = 2;
+        label.font = [UIFont systemFontOfSize:14];
+        label.numberOfLines = 0;
+        label.lineBreakMode = NSLineBreakByWordWrapping;
+        label.translatesAutoresizingMaskIntoConstraints = NO;
+        [cell.contentView addSubview:icon];
+        [cell.contentView addSubview:label];
+        [NSLayoutConstraint activateConstraints:@[
+            [icon.leadingAnchor constraintEqualToAnchor:cell.contentView.leadingAnchor constant:20],
+            [icon.centerYAnchor constraintEqualToAnchor:cell.contentView.centerYAnchor],
+            [icon.widthAnchor constraintEqualToConstant:24], [icon.heightAnchor constraintEqualToConstant:24],
+            [label.leadingAnchor constraintEqualToAnchor:icon.trailingAnchor constant:12],
+            [label.topAnchor constraintEqualToAnchor:cell.contentView.topAnchor constant:8],
+            [label.trailingAnchor constraintEqualToAnchor:cell.contentView.trailingAnchor constant:-20],
+            [label.bottomAnchor constraintEqualToAnchor:cell.contentView.bottomAnchor constant:-8],
+        ]];
+    } else {
+        icon = [cell.contentView viewWithTag:1];
+        label = [cell.contentView viewWithTag:2];
+    }
+    NSArray *logs = ((AntForestManager *)[AntForestManager sharedInstance]).logRecord;
+    label.text = logs[logs.count - indexPath.row - 1];
+    cell.backgroundColor = [UIColor clearColor];
+    return cell;
+}
+
+@end
+
+static void showLogPanel(UIButton *button) {
+    UIResponder *responder = button;
+    while (responder && ![responder isKindOfClass:[UIViewController class]]) responder = responder.nextResponder;
+    UIViewController *presenter = (UIViewController *)responder;
+    if (!presenter) presenter = [UIApplication sharedApplication].keyWindow.rootViewController;
+    while (presenter.presentedViewController) presenter = presenter.presentedViewController;
+    if (!presenter) return;
+    AntForestLogPanel *panel = [[AntForestLogPanel alloc] init];
+    panel.modalPresentationStyle = UIModalPresentationPageSheet;
+    if (@available(iOS 16.0, *)) {
+        UISheetPresentationControllerDetent *logDetent = [UISheetPresentationControllerDetent customDetentWithIdentifier:@"log" resolver:^CGFloat(id<UISheetPresentationControllerDetentResolutionContext> context) {
+            return MIN(context.maximumDetentValue * 0.88, 740);
+        }];
+        panel.sheetPresentationController.detents = @[logDetent, [UISheetPresentationControllerDetent largeDetent]];
+        panel.sheetPresentationController.selectedDetentIdentifier = @"log";
+    } else if (@available(iOS 15.0, *)) {
+        panel.sheetPresentationController.detents = @[[UISheetPresentationControllerDetent mediumDetent], [UISheetPresentationControllerDetent largeDetent]];
+        panel.sheetPresentationController.selectedDetentIdentifier = UISheetPresentationControllerDetentIdentifierLarge;
+    }
+    [presenter presentViewController:panel animated:YES completion:nil];
+}
+
+static BOOL buttonIsCollapsed(UIButton *button) {
+    return [objc_getAssociatedObject(button, AntForestButtonCollapsedKey) boolValue];
+}
+
+static BOOL buttonIsOnLeft(UIButton *button) {
+    NSNumber *side = [[NSUserDefaults standardUserDefaults] objectForKey:AntForestButtonSideKey];
+    return side ? side.boolValue : button.center.x <= button.superview.bounds.size.width / 2;
+}
+
+static CGFloat buttonCenterY(UIButton *button) {
+    UIView *view = button.superview;
+    UIEdgeInsets safe = view.safeAreaInsets;
+    return MIN(MAX(button.center.y, safe.top + 24), view.bounds.size.height - safe.bottom - 24);
+}
+
+static void saveButtonPosition(UIButton *button, BOOL left) {
+    UIView *view = button.superview;
+    if (!view.bounds.size.width || !view.bounds.size.height) return;
+    NSUserDefaults *defaults = NSUserDefaults.standardUserDefaults;
+    [defaults setFloat:button.center.x / view.bounds.size.width forKey:AntForestButtonXKey];
+    [defaults setFloat:button.center.y / view.bounds.size.height forKey:AntForestButtonYKey];
+    [defaults setBool:left forKey:AntForestButtonSideKey];
+}
+
+static void setButtonCollapsed(UIButton *button, BOOL collapsed, BOOL animated) {
+    UIView *view = button.superview;
+    if (!view) return;
+    BOOL left = buttonIsOnLeft(button);
+    UIEdgeInsets safe = view.safeAreaInsets;
+    CGFloat scale = 0.72;
+    CGFloat visibleWidth = 14;
+    CGFloat halfWidth = button.bounds.size.width * scale / 2;
+    CGPoint center = CGPointMake(left ? safe.left - halfWidth + visibleWidth : view.bounds.size.width - safe.right + halfWidth - visibleWidth, buttonCenterY(button));
+    if (!collapsed) center.x = left ? safe.left + 24 : view.bounds.size.width - safe.right - 24;
+    void (^changes)(void) = ^{
+        button.transform = collapsed ? CGAffineTransformMakeScale(scale, scale) : CGAffineTransformIdentity;
+        button.alpha = collapsed ? 0.88 : 1.0;
+        button.center = center;
+    };
+    if (animated) [UIView animateWithDuration:0.2 delay:0 options:UIViewAnimationOptionBeginFromCurrentState | UIViewAnimationOptionCurveEaseOut animations:changes completion:nil];
+    else changes();
+    objc_setAssociatedObject(button, AntForestButtonCollapsedKey, @(collapsed), OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+}
+
+static void scheduleButtonCollapse(UIButton *button) {
+    NSInteger token = [objc_getAssociatedObject(button, AntForestButtonCollapseTokenKey) integerValue] + 1;
+    objc_setAssociatedObject(button, AntForestButtonCollapseTokenKey, @(token), OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(2 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        if (button.superview && [objc_getAssociatedObject(button, AntForestButtonCollapseTokenKey) integerValue] == token) {
+            setButtonCollapsed(button, YES, YES);
+        }
+    });
+}
+
+static void expandButton(UIButton *button) {
+    NSInteger token = [objc_getAssociatedObject(button, AntForestButtonCollapseTokenKey) integerValue] + 1;
+    objc_setAssociatedObject(button, AntForestButtonCollapseTokenKey, @(token), OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    if (buttonIsCollapsed(button)) setButtonCollapsed(button, NO, YES);
+}
+
+static void dockButton(UIButton *button) {
+    UIView *view = button.superview;
+    BOOL left = button.center.x <= view.bounds.size.width / 2;
+    [[NSUserDefaults standardUserDefaults] setBool:left forKey:AntForestButtonSideKey];
+    setButtonCollapsed(button, NO, YES);
+    saveButtonPosition(button, left);
+    scheduleButtonCollapse(button);
+}
+
+static void handleButtonPan(id controller, SEL _cmd, UIPanGestureRecognizer *gesture) {
+    UIButton *button = (UIButton *)gesture.view;
+    UIView *view = button.superview;
+    if (!view) return;
+    CGPoint translation = [gesture translationInView:view];
+    if (buttonIsCollapsed(button)) {
+        BOOL inward = buttonIsOnLeft(button) ? translation.x > 10 : translation.x < -10;
+        if (inward) {
+            expandButton(button);
+            [gesture setTranslation:CGPointZero inView:view];
+        } else if (gesture.state == UIGestureRecognizerStateEnded || gesture.state == UIGestureRecognizerStateCancelled) {
+            scheduleButtonCollapse(button);
+        }
+        return;
+    }
+    if (gesture.state == UIGestureRecognizerStateBegan) expandButton(button);
+    if (gesture.state == UIGestureRecognizerStateChanged || gesture.state == UIGestureRecognizerStateEnded || gesture.state == UIGestureRecognizerStateCancelled) {
+        CGPoint center = CGPointMake(button.center.x + translation.x, button.center.y + translation.y);
+        UIEdgeInsets safe = view.safeAreaInsets;
+        center.x = MIN(MAX(center.x, safe.left + 24), view.bounds.size.width - safe.right - 24);
+        center.y = MIN(MAX(center.y, safe.top + 24), view.bounds.size.height - safe.bottom - 24);
+        button.center = center;
+        [gesture setTranslation:CGPointZero inView:view];
+    }
+    if (gesture.state == UIGestureRecognizerStateEnded || gesture.state == UIGestureRecognizerStateCancelled) dockButton(button);
+}
+
+static void addLogButton(UIViewController *controller, BOOL reveal) {
+    if (!controller.view) return;
+    
+    UIWindow *window = controller.view.window;
+    if (!window) window = [UIApplication sharedApplication].keyWindow;
+    if (!window && [UIApplication sharedApplication].windows.count > 0) {
+        window = [UIApplication sharedApplication].windows.firstObject;
+    }
+    
+    // 全局 Window 层级防重：保证全局有且仅有一个叶子按钮
+    UIButton *existingButton = nil;
+    if (window) {
+        existingButton = (UIButton *)[window viewWithTag:AntForestButtonTag];
+    }
+    if (!existingButton && controller.view) {
+        existingButton = (UIButton *)[controller.view viewWithTag:AntForestButtonTag];
+    }
+    
+    if (existingButton) {
+        if (reveal) {
+            expandButton(existingButton);
+            scheduleButtonCollapse(existingButton);
+        }
+        return;
+    }
+    
+    NSString *clsName = NSStringFromClass(controller.class);
+    if (![controller isKindOfClass:NSClassFromString(@"H5WebViewController")] &&
+        ![clsName containsString:@"Launcher"] &&
+        ![clsName isEqualToString:@"DTViewController"]) {
+        return;
+    }
+    
+    UIView *parentView = window ?: controller.view;
+    UIButton *button = [UIButton buttonWithType:UIButtonTypeSystem];
+    button.tag = AntForestButtonTag;
+    button.tintColor = UIColor.whiteColor;
+    button.backgroundColor = [UIColor colorWithRed:0.06 green:0.22 blue:0.14 alpha:0.92];
+    button.layer.cornerRadius = 24;
+    button.layer.shadowColor = UIColor.blackColor.CGColor;
+    button.layer.shadowOpacity = 0.2;
+    button.layer.shadowRadius = 8;
+    button.frame = CGRectMake(parentView.bounds.size.width - 64, parentView.safeAreaInsets.top + 160, 48, 48);
+    button.autoresizingMask = UIViewAutoresizingFlexibleLeftMargin | UIViewAutoresizingFlexibleBottomMargin;
+    UIImage *image = [UIImage systemImageNamed:@"leaf.fill"];
+    [button setImage:image forState:UIControlStateNormal];
+    [parentView addSubview:button];
+    [button addAction:[UIAction actionWithHandler:^(__kindof UIAction * _Nonnull action) {
+        if (buttonIsCollapsed(button)) { expandButton(button); scheduleButtonCollapse(button); }
+        else showLogPanel(button);
+    }] forControlEvents:UIControlEventTouchUpInside];
+    CGFloat savedX = [[NSUserDefaults standardUserDefaults] floatForKey:AntForestButtonXKey];
+    CGFloat savedY = [[NSUserDefaults standardUserDefaults] floatForKey:AntForestButtonYKey];
+    if (savedX > 0 && savedY > 0) button.center = CGPointMake(savedX * parentView.bounds.size.width, savedY * parentView.bounds.size.height);
+    
+    Class targetClass = parentView.class;
+    if (!class_getInstanceMethod(targetClass, @selector(antforestHandlePan:))) {
+        class_addMethod(targetClass, @selector(antforestHandlePan:), (IMP)handleButtonPan, "v@:@");
+    }
+    UIPanGestureRecognizer *pan = [[UIPanGestureRecognizer alloc] initWithTarget:parentView action:@selector(antforestHandlePan:)];
+    [button addGestureRecognizer:pan];
+    if (reveal) scheduleButtonCollapse(button);
+    else setButtonCollapsed(button, YES, NO);
+}
+
 static void portViewDidAppear(id self, SEL _cmd, BOOL animated) {
     originalViewDidAppear(self, _cmd, animated);
     NSURL *url = urlFromController(self);
@@ -1339,6 +1845,7 @@ static void portViewDidAppear(id self, SEL _cmd, BOOL animated) {
     // 仅农场模式：非芭芭农场页面一律不绑定 Bridge、不触发任何模块动作。
     // 静默外链中转页（农场 thirdparty_jump 任务依赖）已在上方处理完毕，不受此闸门影响。
     if (!isFarmURL(url)) {
+        addLogButton(self, NO);
         return;
     }
 
@@ -1527,6 +2034,7 @@ static void portViewDidAppear(id self, SEL _cmd, BOOL animated) {
             });
         }
     }
+    addLogButton(self, NO);
 }
 
 static BOOL isNoiseProbeLog(NSString *log) {
@@ -2273,6 +2781,7 @@ static void portDTViewDidAppear(UIViewController *self, SEL _cmd, BOOL animated)
     if (originalDTViewDidAppear) originalDTViewDidAppear(self, _cmd, animated);
     NSString *clsName = NSStringFromClass(self.class);
     if ([clsName containsString:@"Launcher"] || [clsName isEqualToString:@"DTViewController"]) {
+        addLogButton(self, NO);
     }
 }
 
